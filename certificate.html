@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>
+<style>
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--purple:#780AFA;--deep:#035DF7;--cyan:#03C9CA;--navy:#102A72;--mute:#5B6A94}
+html,body{font-family:'Inter',sans-serif;color:var(--navy);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{position:relative;width:297mm;height:210mm;overflow:hidden;background:#fff}
+.pat{position:absolute;left:-40mm;top:-60mm;width:380mm;height:330mm;background-image:url("../2-brand/logos/academy-seal-watermark-light.png");background-size:30mm 30mm;transform:rotate(-24deg);opacity:.55}
+.wm{position:absolute;left:50%;top:50%;width:150mm;height:150mm;transform:translate(-50%,-50%)}
+.f1{position:absolute;inset:7mm;border:1.6mm solid var(--navy);border-radius:2mm}
+.f2{position:absolute;inset:11mm;border:.4mm solid var(--navy);border-radius:1mm}
+.f3{position:absolute;inset:13.4mm;border:.9mm solid transparent;border-radius:1mm;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--purple),var(--deep) 55%,var(--cyan)) border-box}
+.c{position:absolute;left:24mm;right:24mm;top:20mm;text-align:center}
+.uni{font-family:'Lora',serif;font-weight:700;font-size:25pt;letter-spacing:2.6pt;text-transform:uppercase}
+.tg{margin-top:1.4mm;font-size:7.4pt;font-weight:600;letter-spacing:2pt;color:var(--purple);text-transform:uppercase}
+.ttl{margin-top:5.4mm;font-family:'Lora',serif;font-size:15pt;letter-spacing:5pt;text-transform:uppercase;font-weight:600}
+.w{margin-top:4.4mm;font-family:'Lora',serif;font-size:10.4pt;font-style:italic;color:var(--mute);line-height:1.5}
+.nm{margin-top:3mm;font-family:'Lora',serif;font-size:31pt;font-weight:700;letter-spacing:.3pt;border-bottom:.3mm solid var(--navy);display:inline-block;padding:0 12mm 1.2mm}
+.dg{margin-top:4.2mm;font-family:'Lora',serif;font-size:17pt;font-weight:700}
+.cl{margin-top:1.4mm;font-family:'Lora',serif;font-size:12.4pt;font-style:italic}
+.dt{margin-top:3.4mm;font-size:8.4pt;color:var(--mute);letter-spacing:.3pt;line-height:1.55}
+.sg{position:absolute;bottom:20mm;width:70mm;text-align:center;font-size:8.2pt}
+.sg .ds{border:.3mm dashed var(--mute);border-radius:1.5mm;padding:1.3mm 2mm;color:var(--mute);font-size:6pt;line-height:1.3;margin-bottom:1.2mm}
+.sg img{height:19mm;display:block;margin:0 auto 1mm}
+.sg .line{border-top:.3mm solid var(--navy);padding-top:1.2mm;font-weight:600}.sg .line span{display:block;font-weight:400;color:var(--mute);font-size:7.4pt}
+.seal{position:absolute;left:50%;bottom:15mm;width:36mm;transform:translateX(-50%)}
+.off{position:absolute;right:30mm;bottom:64mm;width:36mm;transform:rotate(-10deg);opacity:.85}
+.vq{position:absolute;left:21mm;top:19mm;width:24mm;text-align:center;font-size:5.6pt;color:var(--mute);line-height:1.35}
+.vq .qr{width:19mm;height:19mm;margin:0 auto 1mm}.vq .qr svg{width:100%;height:100%;display:block}
+.pw{position:absolute;right:24mm;bottom:13mm;display:flex;gap:2mm;align-items:center;font-size:6.8pt}.pw img{width:6mm;height:6mm}
+</style></head><body><div class="page"><div class="pat"></div><img class="wm" src="../2-brand/logos/academy-seal-watermark-{{doctype.watermark}}.png">
+<div class="f1"></div><div class="f2"></div><div class="f3"></div>
+<div class="c"><div class="uni">{{institution.legal_name}}</div>{{#if institution.tagline}}<div class="tg">{{institution.tagline}}</div>{{/if}}
+<div class="ttl">Certificate of Completion</div>
+<div class="w">{{institution.certificate_wording}}</div>
+<div class="nm">{{student.name}}</div>
+<div class="w" style="margin-top:3.4mm">has completed all three levels of the nine-month professional programme in the {{programme.domain}}, and is awarded the certificate in</div>
+<div class="dg">{{certificate.programme_title}}</div><div class="cl">{{certificate.result_line}}</div>
+<div class="dt">Programme {{certificate.programme_code}} · Student ID {{certificate.student_id}} · {{certificate.cohort}}{{#if certificate.advanced_standing}}<br>{{certificate.advanced_standing}}{{/if}}<br>Given under the seal of the Academy on {{certificate.date}} · Certificate number {{certificate.number}}</div>{{#if institution.recognition_statement}}<div class="dt" style="margin-top:1mm;font-size:7pt">{{institution.recognition_statement}}</div>{{/if}}</div>
+<div class="sg" style="left:34mm">{{>sigblock}}<img src="../2-brand/stamps/officers/stamp-academic-director.png"><div class="line">Academic Director{{#if institution.officers.academic_director}}<span>{{institution.officers.academic_director}}</span>{{/if}}</div></div>
+<img class="seal" src="../2-brand/logos/academy-seal-colour-1200px.png">
+<div class="sg" style="right:34mm">{{>sigblock}}<img src="../2-brand/stamps/officers/stamp-registrar.png"><div class="line">Registrar{{#if institution.officers.registrar}}<span>{{institution.officers.registrar}}</span>{{/if}}</div></div>
+<img class="off" src="../2-brand/stamps/functional/stamp-official.png">
+{{#if verify.qr}}<div class="vq"><div class="qr">{{{verify.qr}}}</div><div>Scan to verify<br><b>{{verify.code}}</b></div></div>{{/if}}
+{{#if institution.parent_line}}<div class="pw"><span>{{institution.parent_line}}</span><img src="../2-brand/logos/innovasci-emblem-navy-400px.png"></div>{{/if}}
+</div></body></html>

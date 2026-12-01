@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header}}<div class="body">
+<div class="refline"><span>Ref <b>{{doc.ref}}</b></span><span>{{doc.date}}</span></div>
+<p style="margin-bottom:4mm">{{#each letter.addressee}}{{item}}<br>{{/each}}</p>
+<p>{{letter.salutation}}</p>
+<h2 style="margin-top:2mm;font-size:11pt">{{letter.subject}}</h2>
+{{#each letter.paragraphs}}<p>{{item}}</p>{{/each}}
+<p style="margin-top:4mm">{{letter.closing}}</p>
+<div class="sigs"><div class="sg">{{>sigblock}}<img class="st" src="../2-brand/stamps/{{letter.signatory.stamp}}.png"><div class="line">{{letter.signatory.title}}</div></div></div>
+{{#if letter.cc}}<p class="note"><b>Copied to:</b> {{letter.cc}}</p>{{/if}}
+</div>{{>footer}}</div></body></html>

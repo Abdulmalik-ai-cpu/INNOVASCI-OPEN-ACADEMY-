@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header_record}}<div class="rbody">
+<div style="display:flex;gap:6mm;align-items:flex-start"><div class="photo">{{#if student.photo}}<img src="{{student.photo}}">{{else}}Passport photo<br>from your admission{{/if}}</div>
+<div style="flex:1"><div class="kick">{{exam.intake}} · {{exam.level}}</div><h1>{{exam.type}}</h1>
+<div class="meta" style="margin-top:2mm"><div><b>Name</b>{{student.name}}</div><div><b>Student ID</b>{{student.student_id}}</div><div><b>Programme</b>{{programme.name}}, {{programme.level}}</div><div><b>Domain</b>{{programme.domain}}</div></div></div></div>
+<h3>Your personal timetable</h3>
+<table><tr><th>Date</th><th>Time (WAT)</th><th>Duration</th><th>Assessment</th><th class="c">Slot</th></tr>
+{{#each exam.papers}}<tr><td>{{item.date}}</td><td>{{item.time}}</td><td>{{item.duration}}</td><td><b>{{item.code}}</b> {{item.title}}</td><td class="c">{{item.slot}}</td></tr>{{/each}}</table>
+<p class="note">{{exam.conflicts}}</p>
+<div class="meta"><div><b>Examination mode</b>{{exam.mode}}</div><div><b>Accommodations</b>{{exam.accommodations}}</div><div style="grid-column:1/3"><b>Check-in</b>{{exam.checkin}}</div></div>
+<h3>Rules for the assessment</h3>
+<ul class="opts" style="columns:1;font-size:8.6pt;padding-left:5mm"><li>Use the computer and connection you checked in the readiness check. A practice test and a system check open 24 hours and 15 minutes before each assessment.</li><li>Complete the second step before you start. Your face check is compared with your admission photograph by a person, and you may choose the human-proctored alternative with no penalty.</li><li>The assessment opens in a locked full-screen window. Leaving it, minimising it or switching windows raises an alert. Only one session is allowed.</li><li>Copying, pasting and right-click are disabled. AI tools, notes, other devices and other people are not allowed.</li><li>If your connection drops, return to the same assessment; your timer continues and you are not penalised. If the platform fails for more than 15 minutes you will be offered a re-sit or extra time.</li><li>A flagged violation opens a case. It is decided by the Malpractice and Conduct Panel, and you may appeal.</li></ul>
+{{>verify}}
+</div>{{>footer_record}}</div></body></html>

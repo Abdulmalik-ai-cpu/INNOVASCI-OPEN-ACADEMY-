@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header}}<div class="body">
+<div class="refline"><span>Reference <b>{{doc.ref}}</b></span><span>{{doc.date}}</span></div>
+<p style="margin-bottom:3mm"><b>{{student.name}}</b><br>{{student.student_id}}</p>
+<div class="kick">{{scholarship.category}} award · {{scholarship.intake}}</div><h1>Scholarship Award</h1>
+<p style="margin-top:3mm">Dear {{student.name}},</p>
+<p>I am pleased to inform you that you have been awarded the <b>{{scholarship.name}}</b>. The approval chain is complete. The terms are below.</p>
+<div class="meta"><div><b>Funding source</b>{{scholarship.funding_source}}</div><div><b>Intake</b>{{scholarship.intake}}</div><div><b>Coverage</b>{{scholarship.coverage}}</div><div><b>Value</b>{{scholarship.amount}}</div></div>
+<h3>Renewal conditions</h3>
+<table style="font-size:8.8pt"><tr><td style="width:6mm">•</td><td>The award renews into the next level only if you pass the level you are in: an overall result of at least <b>50%</b> and a project of at least <b>50</b>.</td></tr>{{#each scholarship.conditions}}<tr><td>•</td><td>{{item}}</td></tr>{{/each}}<tr><td>•</td><td>{{scholarship.stacking}}</td></tr></table>
+<p class="note"><b>Approval record.</b> {{#each scholarship.chain}}{{item.0}} by {{item.1}} on {{item.2}}. {{/each}}</p>
+<p>Please confirm your acceptance in the Student Portal by <b>{{scholarship.accept_by}}</b>. We wish you every success.</p>
+<div class="sigs"><div class="sg">{{>sigblock}}<img class="st" src="../2-brand/stamps/officers/stamp-registrar.png"><div class="line">Registrar{{#if institution.officers.registrar}}<span>{{institution.officers.registrar}}</span>{{/if}}</div></div><div class="sg"><img class="st" src="../2-brand/stamps/officers/stamp-finance-office.png"><div class="line">Finance Office{{#if institution.officers.finance_officer}}<span>{{institution.officers.finance_officer}}</span>{{/if}}</div></div></div>
+{{>verify}}
+</div>{{>footer}}</div></body></html>

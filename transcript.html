@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}<style>
+.tb{font-size:7.9pt;margin:1mm 0 .6mm}.tb td{padding:.8mm 1.8mm}.tb th{padding:1.2mm 1.8mm;font-size:7pt}
+.tb tr.sub td{font-size:7.6pt}
+</style></head><body>
+{{#each pages as pg}}<div class="page">{{>header_record}}<div class="rbody">
+{{#if pg.is_first}}<div class="kick">{{transcript.type}}</div>
+<div class="meta c3"><div><b>Name</b>{{student.name}}</div><div><b>Student ID</b>{{student.student_id}}</div><div><b>Issued</b>{{transcript.issued}}</div>
+<div><b>Programme</b>{{programme.name}} ({{programme.code}})</div><div><b>Domain</b>{{programme.domain}}</div><div><b>Admission number</b>{{student.admission_number}}</div>
+<div><b>Cohort</b>{{programme.cohort}}</div><div><b>Mode</b>{{programme.mode}}</div><div><b>Standing</b>{{#if transcript.final.completed}}Completed {{transcript.final.completed}}{{else}}In progress{{/if}}</div></div>
+{{#if transcript.notes}}<p class="note">{{transcript.notes}}</p>{{/if}}{{/if}}
+{{#each pg.blocks as bl}}<h3 style="margin-top:2.6mm">{{bl.level.name}} · {{bl.level.run}}</h3>
+{{#if bl.level.exempt}}<table class="tb"><tr class="sub"><td>Exempt: advanced standing. {{bl.level.exempt_basis}}</td></tr></table>{{else}}
+<table class="tb"><tr><th style="width:17mm">Code</th><th>Course title</th><th class="c">Hours</th><th class="c">Tests</th><th class="c">Exam</th><th class="c">Score</th></tr>
+{{#each bl.level.courses as c}}<tr><td><b>{{c.code}}</b></td><td>{{c.title}}{{#if c.note}} {{c.note}}{{/if}}</td><td class="c">{{c.hours}}</td><td class="c">{{c.tests}}</td><td class="c">{{c.exam}}</td><td class="c"><b>{{c.score}}</b></td></tr>{{/each}}
+<tr><td><b>PRJ</b></td><td>{{bl.level.project.title}}</td><td class="c">{{bl.level.project.hours}}</td><td class="c">·</td><td class="c">·</td><td class="c"><b>{{bl.level.project.score}}</b></td></tr>
+<tr class="sub"><td colspan="2">Level summary</td><td class="c">{{bl.level.hours}}</td><td colspan="3">Tests {{bl.level.tests}} (20%) · Project {{bl.level.project.score}} (40%) · Exam {{bl.level.exam}} (40%) · Result <b>{{bl.level.total}}% · {{bl.level.band}}</b> · {{bl.level.attempt}}</td></tr></table>{{/if}}{{/each}}
+{{#if pg.is_last}}
+<div class="meta c3" style="margin-top:3mm"><div><b>Programme result</b>{{transcript.final.total}}%</div><div><b>Band</b>{{transcript.final.band}}</div><div><b>Levels counted</b>{{transcript.final.levels_counted}}</div></div>
+<p class="note">{{transcript.final.note}} The programme result is the equal-weight average of the levels taken; exempt levels are shown as exempt. There is no cumulative GPA. Every attempt stays on this transcript.</p>
+<div style="display:flex;gap:6mm;margin-top:1mm"><table class="tb" style="flex:1"><tr><th>Band</th><th>Score</th><th>Remark</th></tr>{{#each grading as g}}<tr><td><b>{{g.0}}</b></td><td>{{g.1}}</td><td>{{g.2}}</td></tr>{{/each}}</table>
+<table class="tb" style="flex:1"><tr><th>Rule</th><th>Detail</th></tr>{{#each rules as k}}<tr><td>{{k.0}}</td><td>{{k.1}}</td></tr>{{/each}}</table></div>
+<div class="sigs" style="margin-top:2mm"><div class="sg" style="flex:1">{{>sigblock}}<div style="display:flex;gap:4mm;align-items:flex-end"><img class="st" src="../2-brand/stamps/officers/stamp-registrar.png"><img class="st" style="height:17mm" src="../2-brand/stamps/functional/stamp-official.png"></div><div class="line">Registrar{{#if institution.officers.registrar}}<span>{{institution.officers.registrar}}</span>{{/if}}</div></div>
+<div class="sg" style="flex:1"><img class="st" src="../2-brand/stamps/officers/stamp-academic-director.png"><div class="line">Academic Director{{#if institution.officers.academic_director}}<span>{{institution.officers.academic_director}}</span>{{/if}}</div></div>
+<div class="sg" style="flex:.6;text-align:center"><img src="../2-brand/logos/academy-seal-colour-1200px.png" style="width:27mm;display:block;margin:0 auto 1mm"><div class="note" style="margin:0">Academy seal</div></div></div>
+{{>verify}}
+<p class="note" style="margin-top:1.4mm">This transcript is valid only with the digital signatures of the Registrar and the Academic Director and the Academy seal. If a copy has been reissued, the verification page shows the newer reference.</p>
+{{/if}}
+</div>{{>footer_record}}</div>{{/each}}</body></html>

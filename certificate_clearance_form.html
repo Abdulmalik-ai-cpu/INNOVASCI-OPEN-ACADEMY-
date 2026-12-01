@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header}}<div class="body">
+<div class="refline"><span>Reference <b>{{doc.ref}}</b></span><span>{{doc.date}}</span></div>
+<div class="kick">Certificate clearance · {{clearance.cohort}}</div><h1>Certificate Clearance Form</h1>
+<div class="meta"><div><b>Name</b>{{student.name}}</div><div><b>Student ID</b>{{student.student_id}}</div><div><b>Programme</b>{{programme.name}} ({{programme.code}})</div><div><b>Domain</b>{{programme.domain}}</div></div>
+<h3>Clearance checks</h3>
+<table><tr><th>Check</th><th>Result</th><th>Date</th><th>Note</th></tr>
+<tr><td><b>1 Programme result final</b></td><td><span class="chip ok">{{clearance.result.status}}</span></td><td>{{clearance.result.date}}</td><td>{{clearance.result.note}}</td></tr>
+<tr><td><b>2 Fees clear</b></td><td><span class="chip ok">{{clearance.fees.status}}</span></td><td>{{clearance.fees.date}}</td><td>{{clearance.fees.note}}</td></tr>
+<tr><td><b>3 No open case</b></td><td><span class="chip ok">{{clearance.cases.status}}</span></td><td>{{clearance.cases.date}}</td><td>{{clearance.cases.note}}</td></tr>
+<tr><td><b>4 Identity complete</b></td><td><span class="chip ok">{{clearance.identity.status}}</span></td><td>{{clearance.identity.date}}</td><td>{{clearance.identity.note}}</td></tr>
+<tr><td><b>5 Good standing</b></td><td><span class="chip ok">{{clearance.registrar.status}}</span></td><td>{{clearance.registrar.date}}</td><td>{{clearance.registrar.note}}</td></tr></table>
+<div class="meta c3"><div><b>Programme result</b>{{clearance.total}}%</div><div><b>Band</b>{{clearance.band}}</div><div><b>Levels counted</b>{{clearance.levels}}</div></div>
+<p class="note">A certificate is issued only when all five checks are cleared. The system runs the checks on the final result date and every day after. A student who is blocked sees which check failed and what to do; a block unresolved after 30 days goes to the Registrar. Cleared students are issued in a batch, signed by the Registrar and countersigned by the Academic Director.</p>
+<div class="sigs" style="gap:5mm"><div class="sg"><img class="st" src="../2-brand/stamps/officers/stamp-finance-office.png"><div class="line">Finance Officer{{#if institution.officers.finance_officer}}<span>{{institution.officers.finance_officer}}</span>{{/if}}</div></div><div class="sg"><img class="st" src="../2-brand/stamps/officers/stamp-examinations-office.png"><div class="line">Examination Officer{{#if institution.officers.examination_officer}}<span>{{institution.officers.examination_officer}}</span>{{/if}}</div></div><div class="sg"><img class="st" src="../2-brand/stamps/officers/stamp-registrar.png"><div class="line">Registrar{{#if institution.officers.registrar}}<span>{{institution.officers.registrar}}</span>{{/if}}</div></div></div>
+{{>sigblock}}
+{{>verify}}
+</div>{{>footer}}</div></body></html>

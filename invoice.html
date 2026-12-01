@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header}}<div class="body">
+<div class="kick">{{invoice.intake}} intake · {{invoice.level}} level</div><h1>Invoice</h1>
+<div class="meta"><div><b>Invoice number</b>{{invoice.number}}</div><div><b>Date</b>{{invoice.date}}</div>
+<div><b>Billed to</b>{{student.name}}<br>{{student.student_id}}</div><div><b>Programme</b>{{programme.name}} ({{programme.code}})<br>{{programme.domain}}</div>
+<div><b>Due date</b>{{invoice.due_date}}</div><div><b>Status</b>{{invoice.status}} · {{invoice.status_note}}</div></div>
+<table><tr><th>Item</th><th class="r">Amount ({{invoice.currency}})</th></tr>
+{{#each invoice.lines}}<tr><td>{{item.description}}</td><td class="r">{{item.amount}}</td></tr>{{/each}}
+{{#each invoice.reductions}}<tr><td>{{item.description}}</td><td class="r">-{{item.amount}}</td></tr>{{/each}}
+<tr class="tot"><td>Total due</td><td class="r">{{invoice.currency}} {{invoice.total}}</td></tr>
+{{#if invoice.paid}}<tr class="sub"><td>Paid so far</td><td class="r">{{invoice.currency}} {{invoice.paid}}</td></tr><tr class="sub"><td>Balance</td><td class="r">{{invoice.currency}} {{invoice.balance}}</td></tr>{{/if}}</table>
+<p class="note">{{invoice.tax_note}} The fee for this level is locked at admission: a later fee change does not affect it.</p>
+<h3>How to pay</h3>
+<ul class="opts">{{#each invoice.options}}<li>{{item}}</li>{{/each}}</ul>
+{{#if institution.bank.account_number}}<p class="note">Bank transfer: {{institution.bank.name}}, {{institution.bank.account_name}}, {{institution.bank.account_number}}. Upload your proof of payment in the portal. The Finance Office confirms it within 2 working days.</p>{{/if}}
+{{#if invoice.sponsor_link}}<p class="note"><b>Sponsor or guardian paying for you?</b> Share this payment-only link. It shows this invoice only and needs no login: {{invoice.sponsor_link}}</p>{{/if}}
+<p class="note">{{invoice.consequence}}</p>
+</div>{{>footer}}</div></body></html>

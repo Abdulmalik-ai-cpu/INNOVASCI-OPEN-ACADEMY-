@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header}}<div class="body">
+<div class="kick">Finance Office</div><h1>Refund voucher</h1>
+<div class="meta"><div><b>Voucher number</b>{{refund.number}}</div><div><b>Date</b>{{refund.date}}</div><div><b>Student</b>{{student.name}}<br>{{student.student_id}}</div><div><b>Original receipt</b>{{refund.receipt}}</div></div>
+<table><tr><th>Basis</th><th class="r">Amount ({{refund.currency}})</th></tr><tr><td>{{refund.reason}}</td><td class="r">{{refund.paid}}</td></tr><tr><td>Refund band applied: {{refund.band}}</td><td class="r">-{{refund.withheld}}</td></tr>
+<tr class="tot"><td>Refund to be paid</td><td class="r">{{refund.currency}} {{refund.amount}}</td></tr></table>
+<div class="meta"><div><b>Paid by</b>{{refund.method}}</div><div><b>To</b>{{refund.account}}</div><div><b>Status</b>{{refund.status}}</div></div>
+<h3>Approval record</h3><table style="font-size:8.6pt"><tr><th>Step</th><th>By</th><th>Date</th></tr>{{#each refund.chain}}<tr><td>{{item.0}}</td><td>{{item.1}}</td><td>{{item.2}}</td></tr>{{/each}}</table>
+<p class="note">Refunds go back by the same route as the payment, within 10 working days of approval, at the exchange rate stored on the payment. Bands: 100% before the level starts, 50% in its first two weeks, 0% after, or the legal minimum of the buyer's country if it is higher. A refund because a run was postponed or consolidated is 100% and is outside the bands.</p>
+<div class="sigs"><div class="sg">{{>sigblock}}<img class="st" src="../2-brand/stamps/officers/stamp-finance-office.png"><div class="line">Finance Officer{{#if institution.officers.finance_officer}}<span>{{institution.officers.finance_officer}}</span>{{/if}}</div></div></div>
+{{>verify}}
+</div>{{>footer}}</div></body></html>

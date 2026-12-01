@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header}}<div class="body">
+<div class="refline"><span>Reference <b>{{doc.ref}}</b></span><span>{{doc.date}}</span></div>
+<div class="kick">Certified true copy</div><h1>Certification of a True Copy</h1>
+<p style="margin-top:3mm">I certify that the document attached to this page is a true copy of the original issued by {{institution.legal_name}}, as held in the Academy's records on the date of this certification.</p>
+<div class="meta"><div><b>Document</b>{{copy.type}}</div><div><b>Original reference</b>{{copy.original_ref}}</div><div><b>Issued to</b>{{student.name}}<br>{{student.student_id}}</div><div><b>Original issued on</b>{{copy.original_date}}</div><div style="grid-column:1/3"><b>Copy requested for</b>{{copy.purpose}}</div></div>
+<p>The copy is checked against the original at lookup. The verification page confirms whether the original is current, superseded or revoked on the day you check. A certified copy never changes the original.</p>
+<div class="sigs"><div class="sg">{{>sigblock}}<img class="st" src="../2-brand/stamps/officers/stamp-registrar.png"><div class="line">Registrar{{#if institution.officers.registrar}}<span>{{institution.officers.registrar}}</span>{{/if}}</div></div><div class="sg" style="text-align:right"><img class="st" style="height:21mm;margin-left:auto" src="../2-brand/stamps/functional/stamp-certified-true-copy.png"></div></div>
+{{>verify}}
+</div>{{>footer}}</div></body></html>

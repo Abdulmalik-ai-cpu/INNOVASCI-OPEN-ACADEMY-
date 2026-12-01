@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header}}<div class="body">
+<div class="refline"><span>Reference <b>{{doc.ref}}</b></span><span>{{doc.date}}</span></div>
+<p style="margin-bottom:4mm"><b>{{student.name}}</b>{{#if student.address}}<br>{{student.address}}{{/if}}</p>
+<div class="kick">Admission {{admission.intake}}</div>
+<h1>Offer of Admission</h1>
+<p style="margin-top:3mm">Dear {{student.name}},</p>
+<p>I am pleased to offer you admission into the <b>{{programme.name}}</b> professional programme ({{programme.code}}, {{programme.domain}}) of {{institution.legal_name}}, for the {{admission.intake}} intake.</p>
+<div class="meta"><div><b>Student ID (lifetime)</b>{{student.student_id}}</div><div><b>Admission number</b>{{admission.number}}</div><div><b>Level of entry</b>{{admission.level}}</div><div><b>Mode of study</b>{{programme.mode}}</div><div><b>Starts</b>{{admission.start}}</div><div><b>Fee</b>{{admission.fee}}</div></div>
+<h2>What to do next</h2>
+<table style="font-size:8.6pt"><tr><td style="width:7mm"><b>1</b></td><td>Accept by paying the first instalment on the invoice sent with this letter, before <b>{{admission.close_date}}</b>.</td></tr>
+<tr><td><b>2</b></td><td>Run the readiness check on the computer and connection you will use. It never blocks your admission.</td></tr>
+<tr><td><b>3</b></td><td>Complete registration and orientation ({{admission.orientation}}). Full access opens once both are done.</td></tr>
+<tr><td><b>4</b></td><td>Join the welcome ceremony in week 1 ({{admission.welcome}}).</td></tr></table>
+<p class="note"><b>If too few students commit.</b> A new Beginner run needs {{admission.min_committed}} committed students by {{admission.decision_date}}. If yours does not, you are offered the nearest programme family, a deferral with your fee held, or a full refund. Nothing changes without your answer. <b>Refunds:</b> 100% before the level starts, 50% in its first two weeks, 0% after. This offer is withdrawn if any document you submitted is found to be false.</p>
+<div class="sigs"><div class="sg">{{>sigblock}}<img class="st" src="../2-brand/stamps/officers/stamp-registrar.png"><div class="line">Registrar{{#if institution.officers.registrar}}<span>{{institution.officers.registrar}}</span>{{/if}}</div></div><div class="sg"><img class="st" src="../2-brand/stamps/officers/stamp-admissions-office.png"><div class="line">Admission Officer{{#if institution.officers.admission_officer}}<span>{{institution.officers.admission_officer}}</span>{{/if}}</div></div></div>
+{{>verify}}
+</div>{{>footer}}</div></body></html>

@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}<style>.prov{width:34mm;transform:rotate(-7deg);opacity:.9;margin:1mm 4mm 0 0}</style></head><body><div class="page">{{>header_record}}<div class="rbody">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="kick">{{result.intake}} · {{result.level}}</div><h1>Statement of Result</h1></div>{{#if result.provisional}}<img class="prov" src="../2-brand/stamps/functional/stamp-provisional.png">{{/if}}</div>
+<div class="meta c3"><div><b>Name</b>{{student.name}}</div><div><b>Student ID</b>{{student.student_id}}</div><div><b>Level</b>{{result.level}}</div><div><b>Programme</b>{{programme.name}} ({{programme.code}})</div><div style="grid-column:2/4"><b>Domain</b>{{programme.domain}}</div></div>
+<table><tr><th>Component</th><th class="c">Weight</th><th class="c">Score</th></tr>
+{{#each result.components}}<tr><td>{{item.0}}</td><td class="c">{{item.1}}</td><td class="c"><b>{{item.2}}</b></td></tr>{{/each}}
+<tr class="tot"><td colspan="2">Level result</td><td class="c">{{result.total}}% · {{result.band}}</td></tr></table>
+<table style="margin-top:2mm"><tr><th>Course</th><th class="c">Hours</th><th class="c">Tests</th><th class="c">Exam</th><th class="c">Score</th></tr>
+{{#each result.courses}}<tr><td><b>{{item.code}}</b> {{item.title}}</td><td class="c">{{item.hours}}</td><td class="c">{{item.tests}}</td><td class="c">{{item.exam}}</td><td class="c"><b>{{item.score}}</b></td></tr>{{/each}}</table>
+<div class="meta c3"><div><b>Pass rule</b>Overall at least 50% and project at least 50</div><div><b>Outcome</b>{{result.outcome}}</div><div><b>Status</b>{{result.status}}</div>
+<div><b>Published</b>{{result.published}}</div><div><b>Remark requests by</b>{{result.remark_by}}</div><div><b>Final result date</b>{{result.final_date}}</div></div>
+<p class="note">{{result.note}}</p>
+<h3>Bands</h3>
+<table style="font-size:7.8pt"><tr>{{#each grading as g}}<td class="c"><b>{{g.0}}</b> {{g.1}}</td>{{/each}}</tr></table>
+{{>verify}}
+</div>{{>footer_record}}</div></body></html>

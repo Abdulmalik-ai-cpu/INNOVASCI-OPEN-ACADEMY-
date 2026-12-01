@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header_record}}<div class="rbody">
+<div class="kick">Proof of enrolment for a level</div><h1>Level Enrolment Confirmation</h1>
+<div class="meta c3"><div><b>Name</b>{{student.name}}</div><div><b>Student ID</b>{{student.student_id}}</div><div><b>Level</b>{{programme.level}}</div>
+<div><b>Programme</b>{{programme.name}} ({{programme.code}})</div><div><b>Domain</b>{{programme.domain}}</div><div><b>Run</b>{{enrolment.run}}</div></div>
+<div class="meta c3" style="margin-top:0"><div><b>Confirmed on</b>{{enrolment.date}}</div><div><b>Instalment</b>{{enrolment.instalment}}</div><div><b>Access</b>{{enrolment.access}}</div></div>
+<table><tr><th>Code</th><th>Course title</th><th class="c">Hours</th><th>Weeks</th></tr>
+{{#each enrolment.courses}}<tr><td><b>{{item.code}}</b></td><td>{{item.title}}</td><td class="c">{{item.hours}}</td><td>{{item.weeks}}</td></tr>{{/each}}
+<tr class="tot"><td colspan="2">Course hours in this level</td><td class="c">{{enrolment.total_hours}}</td><td>About 10 hours a week, never more than 10</td></tr></table>
+<h3>Assessments in this level</h3>
+<table style="font-size:8.4pt"><tr><th>Item</th><th>When</th><th>Weight</th></tr>{{#each enrolment.assessments}}<tr><td>{{item.0}}</td><td>{{item.1}}</td><td>{{item.2}}</td></tr>{{/each}}</table>
+<p class="note">This confirmation is created when your instalment is paid. It does not change your fee: refund bands are 100% before the level starts, 50% in its first two weeks and 0% after. Open it to show a sponsor or an employer which level you are in.</p>
+{{>verify}}
+</div>{{>footer_record}}</div></body></html>

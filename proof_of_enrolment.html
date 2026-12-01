@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}</head><body><div class="page">{{>header}}<div class="body">
+<div class="refline"><span>Reference <b>{{doc.ref}}</b></span><span>{{doc.date}}</span></div>
+<p style="margin-bottom:4mm">{{enrolment.addressee}}</p>
+<div class="kick">Proof of enrolment</div><h1>Confirmation of Student Status</h1>
+<p style="margin-top:3mm">Dear Sir or Madam,</p>
+<p>This letter confirms, at the request of the student and for use in a <b>{{enrolment.purpose}}</b>, that <b>{{student.name}}</b> is a student of {{institution.legal_name}} with the details below, as at the date of this letter.</p>
+<div class="meta"><div><b>Student ID</b>{{student.student_id}}</div><div><b>Status</b>{{enrolment.status}}</div><div><b>Programme</b>{{programme.name}} ({{programme.code}})</div><div><b>Domain</b>{{programme.domain}}</div><div><b>Level and run</b>{{enrolment.level}}, {{enrolment.run}}</div><div><b>Started</b>{{enrolment.start}}</div><div><b>Expected completion</b>{{enrolment.expected_end}}</div><div><b>Mode of study</b>{{enrolment.mode}}</div></div>
+<p>The Academy is a non-degree professional academy. The programme is nine months in three levels of 13 weeks, with about 10 hours of study a week. Study and assessment are online, with remote proctoring. It is not a residential programme.</p>
+<p>This letter states the student's status on the date above only. A change of status after that date is not reflected in it. You may confirm that the letter is genuine and current with the verification code below.</p>
+<p style="margin-top:3mm">Yours faithfully,</p>
+<div class="sigs"><div class="sg">{{>sigblock}}<img class="st" src="../2-brand/stamps/officers/stamp-registrar.png"><div class="line">Registrar{{#if institution.officers.registrar}}<span>{{institution.officers.registrar}}</span>{{/if}}</div></div><div class="sg" style="text-align:right"><img class="st" style="height:19mm;margin-left:auto" src="../2-brand/stamps/functional/stamp-official.png"></div></div>
+{{>verify}}
+</div>{{>footer}}</div></body></html>

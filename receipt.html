@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}<style>.paid{position:absolute;right:20mm;top:98mm;width:46mm;transform:rotate(-9deg);opacity:.9}</style></head><body><div class="page">{{>header}}<div class="body">
+<div class="kick">Official receipt</div><h1>Payment receipt</h1>
+<div class="meta"><div><b>Receipt number</b>{{receipt.number}}</div><div><b>Date</b>{{receipt.date}}</div>
+<div><b>Received for</b>{{student.name}}<br>{{student.student_id}}</div><div><b>Payment method</b>{{receipt.method}}{{#if receipt.reference}}<br>Ref {{receipt.reference}}{{/if}}</div>
+{{#if receipt.paid_by}}<div><b>Paid by (sponsor)</b>{{receipt.paid_by}}</div>{{/if}}<div><b>Applied to invoice</b>{{invoice.number}}</div></div>
+<table><tr><th>For</th><th class="r">Amount ({{receipt.currency}})</th></tr><tr><td>{{receipt.description}}</td><td class="r">{{receipt.amount}}</td></tr>
+<tr class="tot"><td>Total received</td><td class="r">{{receipt.currency}} {{receipt.amount}}</td></tr>
+<tr class="sub"><td>Balance on the invoice</td><td class="r">{{receipt.currency}} {{receipt.balance}}</td></tr></table>
+<p style="margin-top:3mm"><span class="chip ok">{{receipt.status}}</span></p>
+<p class="note">{{receipt.effect}}</p>
+{{#if receipt.settled}}<img class="paid" src="../2-brand/stamps/functional/stamp-paid.png">{{/if}}
+<div class="sigs"><div class="sg"><img class="st" src="../2-brand/stamps/officers/stamp-finance-office.png"><div class="line">Finance Office{{#if institution.officers.finance_officer}}<span>{{institution.officers.finance_officer}}</span>{{/if}}</div></div></div>
+{{>verify}}
+</div>{{>footer}}</div></body></html>

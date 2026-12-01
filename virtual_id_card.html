@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>
+<style>
+@page{size:85.6mm 54mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--purple:#780AFA;--deep:#035DF7;--cyan:#03C9CA;--navy:#102A72;--mute:#5B6A94;--tint:#F3F5FC}
+html,body{font-family:'Inter',sans-serif;color:var(--navy);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.card{position:relative;width:85.6mm;height:54mm;overflow:hidden;page-break-after:always;background:#fff}
+.card:last-child{page-break-after:auto}
+.band{position:absolute;left:0;right:0;top:0;height:13mm;background:linear-gradient(100deg,#102A72,#035DF7 60%,#780AFA);display:flex;align-items:center;gap:2.4mm;padding:0 3.4mm;color:#fff}
+.band img{width:9.6mm;height:9.6mm}.band b{display:block;font-family:'Inter Display','Inter',sans-serif;font-size:8.6pt;letter-spacing:-.1pt;line-height:1.1}.band span{display:block;margin-top:.5mm;font-size:4.4pt;letter-spacing:.9pt;font-weight:600;text-transform:uppercase;opacity:.85}
+.band em{margin-left:auto;font-style:normal;font-size:5pt;font-weight:700;letter-spacing:1pt;text-transform:uppercase;text-align:right;line-height:1.3}
+.ph{position:absolute;left:3.4mm;top:16mm;width:19mm;height:23mm;border:.25mm solid #D9DFEE;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:4.6pt;color:var(--mute);text-align:center}.ph img{width:100%;height:100%;object-fit:cover}
+.tx{position:absolute;left:25.5mm;top:15.6mm;right:3.4mm}
+.tx .n{font-family:'Inter Display','Inter',sans-serif;font-weight:700;font-size:9.4pt;line-height:1.12}
+.tx .k{margin-top:1.6mm;font-size:4.2pt;letter-spacing:.8pt;font-weight:600;text-transform:uppercase;color:var(--mute)}
+.tx .v{font-size:6.2pt;font-weight:600;line-height:1.25}
+.qr{position:absolute;right:3.4mm;bottom:3mm;width:14.5mm;height:14.5mm}.qr svg{width:100%;height:100%;display:block}
+.ft{position:absolute;left:3.4mm;bottom:3mm;font-size:4.4pt;color:var(--mute);line-height:1.4}
+.bar{position:absolute;left:0;right:0;bottom:0;height:1.4mm;background:linear-gradient(90deg,var(--purple),var(--deep) 55%,var(--cyan))}
+.bk{position:absolute;left:3.6mm;right:3.6mm;top:15mm;font-size:5.4pt;line-height:1.5}
+.bk b{font-size:4.4pt;letter-spacing:.9pt;text-transform:uppercase;color:var(--mute);display:block;margin-top:1.6mm}
+.pw{position:absolute;left:3.6mm;bottom:3.4mm;display:flex;align-items:center;gap:1.4mm;font-size:5pt}.pw img{width:5mm;height:5mm}
+</style></head><body>
+<div class="card"><div class="band"><img src="../2-brand/logos/academy-seal-white-500px.png"><div><b>{{institution.trading_name}}</b><span>Virtual Student ID</span></div><em>{{card.year}}<br>{{card.cohort}}</em></div>
+<div class="ph">{{#if student.photo}}<img src="{{student.photo}}">{{else}}Photo from<br>profile{{/if}}</div>
+<div class="tx"><div class="n">{{student.name}}</div>
+<div class="k">Student ID</div><div class="v">{{student.student_id}}</div>
+<div class="k">Domain</div><div class="v">{{programme.domain}}<br>{{programme.code}}</div>
+<div class="k">Programme · Level</div><div class="v">{{programme.name}} · {{programme.level}}</div></div>
+{{#if verify.qr}}<div class="qr">{{{verify.qr}}}</div>{{/if}}
+<div class="ft">Valid to {{card.valid_to}}<br>{{verify.code}}</div><div class="bar"></div></div>
+<div class="card"><div class="band"><img src="../2-brand/logos/academy-seal-white-500px.png"><div><b>{{institution.trading_name}}</b><span>{{institution.tagline}}</span></div></div>
+<div class="bk"><b>This card</b>A virtual card. Scan the code to confirm it is genuine, current and issued to this student. It is not a university ID.
+<b>Examinations</b>Show this card and your exam slip. Your identity is checked by a person against your admission photograph before the first proctored assessment.
+{{#if institution.address}}<b>Academy</b>{{institution.address}}{{#if institution.phone}} · {{institution.phone}}{{/if}}{{/if}}</div>
+{{#if institution.parent_line}}<div class="pw"><span>{{institution.parent_line}}</span><img src="../2-brand/logos/innovasci-emblem-navy-400px.png"></div>{{/if}}
+<div class="bar"></div></div>
+</body></html>

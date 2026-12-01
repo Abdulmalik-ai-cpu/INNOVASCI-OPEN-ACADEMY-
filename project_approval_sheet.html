@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{institution.trading_name}}: {{doctype.title}}</title>{{>css}}<style>.ap td{vertical-align:middle;padding:1.6mm 2.2mm}.ap img{height:15mm;display:block}.ap .box{border:.3mm dashed var(--mute);border-radius:1.2mm;padding:1.6mm 2mm;font-size:6.2pt;color:var(--mute);line-height:1.3}</style></head><body><div class="page">{{>header_record}}<div class="rbody">
+<div class="kick">{{project.kind}} · {{project.intake}}</div><h1>Project Approval Sheet</h1>
+<div class="meta"><div style="grid-column:1/3"><b>Title</b>{{project.title}}</div><div><b>Student</b>{{student.name}}<br>{{student.student_id}}</div><div><b>Programme</b>{{programme.name}} ({{programme.code}})<br>{{programme.domain}}, {{project.level}}</div><div><b>Instructor (marker)</b>{{project.instructor}}</div><div><b>Milestones</b>{{project.milestones}}</div></div>
+<p>We certify that this project was carried out by the student named above, was checked for similarity, carries the student's AI-use declaration, was marked by the named instructor and moderated, and is approved as meeting the requirements of the Academy for this level.</p>
+<div class="meta c3"><div><b>Similarity check</b>{{project.similarity}}</div><div><b>AI-use declaration</b>{{project.ai_declaration}}</div><div><b>Moderation</b>{{project.moderation}}</div></div>
+<div class="meta c3" style="margin-top:0"><div><b>Project score</b>{{project.score}}</div><div><b>Pass rule</b>At least 50 of 100</div><div><b>Portfolio record</b>{{project.portfolio_id}}</div></div>
+<table class="ap"><tr><th>Role</th><th>Name</th><th>Signature</th><th>Date</th></tr>
+<tr><td><b>Instructor</b></td><td>{{project.approvals.0.1}}</td><td><div class="box">Digital signature field</div></td><td>{{project.approvals.0.2}}</td></tr>
+<tr><td><b>Associate Moderator</b></td><td>{{project.approvals.1.1}}</td><td><div class="box">Digital signature field</div></td><td>{{project.approvals.1.2}}</td></tr>
+<tr><td><b>Programme Lead</b></td><td>{{project.approvals.2.1}}</td><td style="display:flex;gap:3mm;align-items:center"><img src="../2-brand/stamps/domain-leads/stamp-programme-lead-cls.png"><div class="box">Digital signature field</div></td><td>{{project.approvals.2.2}}</td></tr>
+<tr><td><b>Examinations Office</b></td><td>{{project.approvals.3.1}}</td><td style="display:flex;gap:3mm;align-items:center"><img src="../2-brand/stamps/officers/stamp-examinations-office.png"><div class="box">Digital signature field</div></td><td>{{project.approvals.3.2}}</td></tr></table>
+<p class="note">After approval the project may be added to the student's portfolio. Public or employer display needs the student's separate consent for each item. The portfolio record appears only after this approval is complete.</p>
+{{>verify}}
+</div>{{>footer_record}}</div></body></html>
