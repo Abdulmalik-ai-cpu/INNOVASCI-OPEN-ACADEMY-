@@ -365,9 +365,10 @@ jobs:
     name: Notify Failure
     runs-on: ubuntu-latest
     needs: [lint-and-typecheck, build, db-tests, unit-tests, accessibility, color-validation, security, dependency-audit]
-    if: failure() && secrets.SLACK_WEBHOOK_URL != ''
+    if: failure() && github.event_name != 'pull_request'
     steps:
       - name: Send failure notification
+        if: secrets.SLACK_WEBHOOK_URL != ''
         run: |
           curl -X POST -H 'Content-type: application/json' \
             --data '{"text":"CI pipeline failed for ${{ github.repository }} (${{ github.sha }})"}' \
