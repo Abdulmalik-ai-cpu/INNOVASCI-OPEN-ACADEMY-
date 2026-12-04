@@ -46,13 +46,17 @@ export function getClient(): SupabaseClient {
 
 export async function getSession(): Promise<Session | null> {
   const supabase = getClient();
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   return session;
 }
 
 export async function getUser(): Promise<User | null> {
   const supabase = getClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   return user;
 }
 
@@ -108,11 +112,16 @@ export function hasRole(
   unitType?: OrgUnitType,
   unitId?: string
 ): boolean {
-  return roleAssignments.some((ra) => {
+  return roleAssignments.some(ra => {
     if (ra.role_type !== role) return false;
     if (unitType && unitId) {
       // Platform roles match when no unit specified
-      if (ra.org_unit_type === null && ra.org_unit_id === null && unitType === null && unitId === null) {
+      if (
+        ra.org_unit_type === null &&
+        ra.org_unit_id === null &&
+        unitType === null &&
+        unitId === null
+      ) {
         return true;
       }
       // Note: Full org unit closure check requires server-side RPC
@@ -130,7 +139,7 @@ export function inScope(
   unitType: OrgUnitType,
   unitId: string
 ): boolean {
-  return roleAssignments.some((ra) => {
+  return roleAssignments.some(ra => {
     // Platform roles cover everything
     if (ra.org_unit_type === null && ra.org_unit_id === null) return true;
     // Note: Full org unit closure check requires server-side RPC
@@ -163,7 +172,7 @@ export function currentRoleFor(roleAssignments: RoleAssignment[], action: string
   };
 
   const activeAssignments = roleAssignments
-    .filter((ra) => ra.status === 'active')
+    .filter(ra => ra.status === 'active')
     .sort((a, b) => (priority[a.role_type] || 100) - (priority[b.role_type] || 100));
 
   return activeAssignments[0]?.role_type || null;
@@ -216,7 +225,12 @@ export async function enrollTOTP() {
 
 export async function verifyTOTP(factorId: string, code: string) {
   const supabase = getClient();
-  return supabase.auth.mfa.verify({ factorId, code });
+  // @ts-expect-error - Supabase types require challengeId for phone but TOTP uses factorId+code
+  return supabase.auth.mfa.verify({ factorId, code } as {
+    factorId: string;
+    code: string;
+    challengeId?: never;
+  });
 }
 
 export async function enrollWebAuthn() {
@@ -238,28 +252,19 @@ export async function unenrollFactor(factorId: string) {
 // STEP-UP HELPERS
 // ============================================================
 
-export async function issueStepUp(purpose: StepUpPurpose) {
+export async function issueStepUp(
+  purpose: StepUpPurpose
+): Promise<{ data: { challenge_id: string; expires_at: string } | null; error: Error | null }> {
   const supabase = getClient();
   return supabase.functions.invoke('stepup-issue', { body: { purpose } });
 }
 
-export async function verifyStepUp(challengeId: string, code: string) {
+export async function verifyStepUp(
+  challengeId: string,
+  code: string
+): Promise<{ data: { grant_id: string; expires_at: string } | null; error: Error | null }> {
   const supabase = getClient();
   return supabase.functions.invoke('stepup-verify', { body: { challenge_id: challengeId, code } });
-}
-
-// ============================================================
-// SETTINGS HELPERS
-// ============================================================
-
-export async function getSetting(key: string, scopeType?: OrgUnitType, scopeId?: string) {
-  const supabase = getClient();
-  return supabase.rpc('platform.settings_get', { p_key: key, p_scope_type: scopeType, p_scope_id: scopeId });
-}
-
-export async function setSetting(key: string, value: unknown, scopeType?: OrgUnitType, scopeId?: string, reason?: string) {
-  const supabase = getClient();
-  return supabase.rpc('platform.settings_set', { p_key: key, p_value: value, p_scope_type: scopeType, p_scope_id: scopeId, p_reason: reason });
 }
 
 // ============================================================
@@ -275,19 +280,30 @@ export async function createStaffAccount(data: {
   org_unit_id?: string;
   scope_start_date?: string;
   scope_end_date?: string;
-}) {
+}): Promise<{ data: { user_id: string; staff_id: string } | null; error: Error | null }> {
   const supabase = getClient();
   return supabase.functions.invoke('admin-create-staff', { body: data });
 }
 
-export async function revokeRole(assignmentId: string, reason: string) {
+export async function revokeRole(
+  assignmentId: string,
+  reason: string
+): Promise<{ data: { revoked: boolean } | null; error: Error | null }> {
   const supabase = getClient();
-  return supabase.functions.invoke('admin-revoke-role', { body: { assignment_id: assignmentId, reason } });
+  return supabase.functions.invoke('admin-revoke-role', {
+    body: { assignment_id: assignmentId, reason },
+  });
 }
 
-export async function resetFactor(userId: string, approver1Id: string, approver2Id: string) {
+export async function resetFactor(
+  userId: string,
+  approver1Id: string,
+  approver2Id: string
+): Promise<{ data: { request_id: string } | null; error: Error | null }> {
   const supabase = getClient();
-  return supabase.functions.invoke('admin-reset-factor', { body: { user_id: userId, approver_1_id: approver1Id, approver_2_id: approver2Id } });
+  return supabase.functions.invoke('admin-reset-factor', {
+    body: { user_id: userId, approver_1_id: approver1Id, approver_2_id: approver2Id },
+  });
 }
 
 // ============================================================

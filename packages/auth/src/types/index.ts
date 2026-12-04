@@ -28,13 +28,7 @@ export type RoleType =
   | 'DataProtectionOfficer';
 
 export type OrgUnitType =
-  | 'Academy'
-  | 'Domain'
-  | 'ProgrammeFamily'
-  | 'Programme'
-  | 'Course'
-  | 'Cohort'
-  | 'Section';
+  'Academy' | 'Domain' | 'ProgrammeFamily' | 'Programme' | 'Course' | 'Cohort' | 'Section';
 
 export type AssignmentStatus = 'active' | 'revoked' | 'expired';
 
@@ -53,18 +47,10 @@ export type DelegationStatus = 'active' | 'expired' | 'revoked';
 export type FactorResetStatus = 'pending' | 'approved' | 'rejected' | 'completed';
 
 export type SecurityEventType =
-  | 'concurrent_login'
-  | 'device_change'
-  | 'mfa_reset'
-  | 'lockout'
-  | 'impersonation_flag';
+  'concurrent_login' | 'device_change' | 'mfa_reset' | 'lockout' | 'impersonation_flag';
 
 export type StepUpPurpose =
-  | 'exam'
-  | 'payment_change'
-  | 'email_change'
-  | 'phone_change'
-  | 'profile_change';
+  'exam' | 'payment_change' | 'email_change' | 'phone_change' | 'profile_change';
 
 // ============================================================
 // DATABASE ROW TYPES
@@ -299,7 +285,11 @@ export interface AuthState {
 
 export interface AuthContextValue extends AuthState {
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, metadata?: Record<string, unknown>) => Promise<{ error: Error | null }>;
+  signUp: (
+    email: string,
+    password: string,
+    metadata?: Record<string, unknown>
+  ) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
   updatePassword: (password: string) => Promise<{ error: Error | null }>;

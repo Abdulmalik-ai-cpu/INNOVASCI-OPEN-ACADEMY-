@@ -106,11 +106,11 @@ export const brand = {
 } as const;
 
 // CSS Custom Properties generator
-export function generateCSSCustomProperties(): string {
-  const { colours } = require('./colors');
-  const { typography } = require('./typography');
-  const { spacing, borderRadius, shadows, motion } = require('./spacing');
+import { colours } from './colors';
+import { typography } from './typography';
+import { spacing, borderRadius, shadows, motion } from './spacing';
 
+export function generateCSSCustomProperties(): string {
   let css = ':root {\n';
 
   // Colours

@@ -1,7 +1,7 @@
 /**
  * InnovaSci Open Academy Database Types
  * Generated from Supabase schema - matches migrations exactly
- * 
+ *
  * @package @innovasci/schema-types
  * @version 0.0.0
  */
@@ -32,13 +32,7 @@ export type RoleType =
   | 'DataProtectionOfficer';
 
 export type OrgUnitType =
-  | 'Academy'
-  | 'Domain'
-  | 'ProgrammeFamily'
-  | 'Programme'
-  | 'Course'
-  | 'Cohort'
-  | 'Section';
+  'Academy' | 'Domain' | 'ProgrammeFamily' | 'Programme' | 'Course' | 'Cohort' | 'Section';
 
 export type AssignmentStatus = 'active' | 'revoked' | 'expired';
 export type PanelType = 'conduct' | 'appeals' | 'scholarship';
@@ -48,26 +42,13 @@ export type FactorResetStatus = 'pending' | 'approved' | 'rejected' | 'completed
 export type StaffAccountStatus = 'pending' | 'active' | 'suspended' | 'closed';
 
 export type SecurityEventType =
-  | 'concurrent_login'
-  | 'device_change'
-  | 'mfa_reset'
-  | 'lockout'
-  | 'impersonation_flag';
+  'concurrent_login' | 'device_change' | 'mfa_reset' | 'lockout' | 'impersonation_flag';
 
 export type StepUpPurpose =
-  | 'exam'
-  | 'payment_change'
-  | 'email_change'
-  | 'phone_change'
-  | 'profile_change';
+  'exam' | 'payment_change' | 'email_change' | 'phone_change' | 'profile_change';
 
 export type RecusalFactType =
-  | 'taught'
-  | 'marked'
-  | 'moderated'
-  | 'investigated'
-  | 'recommended'
-  | 'declared_interest';
+  'taught' | 'marked' | 'moderated' | 'investigated' | 'recommended' | 'declared_interest';
 
 // ============================================================
 // CORE TABLES
@@ -538,7 +519,13 @@ export interface Database {
         Returns: Record<string, unknown>;
       };
       settings_set: {
-        Args: { p_key: string; p_value: Record<string, unknown>; p_scope_type?: OrgUnitType; p_scope_id?: string; p_reason: string };
+        Args: {
+          p_key: string;
+          p_value: Record<string, unknown>;
+          p_scope_type?: OrgUnitType;
+          p_scope_id?: string;
+          p_reason: string;
+        };
         Returns: string;
       };
       // Job functions

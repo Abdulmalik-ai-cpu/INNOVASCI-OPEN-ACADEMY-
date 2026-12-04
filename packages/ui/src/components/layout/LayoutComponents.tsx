@@ -103,8 +103,23 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading ? (
-          <svg className="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="31.4 31.4" />
+          <svg
+            className="animate-spin"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray="31.4 31.4"
+            />
           </svg>
         ) : iconPosition === 'left' && icon ? (
           <span>{icon}</span>
@@ -112,7 +127,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         <span>{children}</span>
         {iconPosition === 'right' && icon && !loading && <span>{icon}</span>}
       </button>
-    )
+    );
   }
 );
 
@@ -131,9 +146,18 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ children, variant = 'default', padding = 'md', className, style, ...props }, ref) => {
     const variantStyles: Record<string, React.CSSProperties> = {
       default: { backgroundColor: colours.white, boxShadow: shadows.sm },
-      outlined: { backgroundColor: colours.white, border: `1px solid rgba(16, 42, 114, 0.1)`, boxShadow: 'none' },
+      outlined: {
+        backgroundColor: colours.white,
+        border: `1px solid rgba(16, 42, 114, 0.1)`,
+        boxShadow: 'none',
+      },
       elevated: { backgroundColor: colours.white, boxShadow: shadows.lg },
-      interactive: { backgroundColor: colours.white, boxShadow: shadows.sm, cursor: 'pointer', transition: `box-shadow ${motion.duration.normal} ${motion.easing.easeOut}` },
+      interactive: {
+        backgroundColor: colours.white,
+        boxShadow: shadows.sm,
+        cursor: 'pointer',
+        transition: `box-shadow ${motion.duration.normal} ${motion.easing.easeOut}`,
+      },
     };
 
     const paddingStyles: Record<string, React.CSSProperties> = {
@@ -164,30 +188,74 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
 Card.displayName = 'Card';
 
 // Card sub-components
-export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ children, className, ...props }) => (
+export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
+  children,
+  className,
+  ...props
+}) => (
   <div className={cn('card-header', className)} style={{ marginBottom: spacing[4] }} {...props}>
     {children}
   </div>
 );
 
-export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({ children, className, ...props }) => (
-  <h3 className={cn('card-title', className)} style={{ fontFamily: 'Inter Display, Inter, system-ui, sans-serif', fontSize: '1.25rem', fontWeight: 600, color: colours.darkNavy, margin: 0 }} {...props}>
+export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
+  children,
+  className,
+  ...props
+}) => (
+  <h3
+    className={cn('card-title', className)}
+    style={{
+      fontFamily: 'Inter Display, Inter, system-ui, sans-serif',
+      fontSize: '1.25rem',
+      fontWeight: 600,
+      color: colours.darkNavy,
+      margin: 0,
+    }}
+    {...props}
+  >
     {children}
   </h3>
 );
 
-export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement>> = ({ children, className, ...props }) => (
-  <p className={cn('card-description', className)} style={{ fontSize: '0.875rem', color: 'rgba(16, 42, 114, 0.7)', margin: `${spacing[1]} 0 0 0` }} {...props}>
+export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement>> = ({
+  children,
+  className,
+  ...props
+}) => (
+  <p
+    className={cn('card-description', className)}
+    style={{ fontSize: '0.875rem', color: 'rgba(16, 42, 114, 0.7)', margin: `${spacing[1]} 0 0 0` }}
+    {...props}
+  >
     {children}
   </p>
 );
 
-export const CardContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ children, className, ...props }) => (
-  <div className={cn('card-content', className)} {...props}>{children}</div>
+export const CardContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
+  children,
+  className,
+  ...props
+}) => (
+  <div className={cn('card-content', className)} {...props}>
+    {children}
+  </div>
 );
 
-export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ children, className, ...props }) => (
-  <div className={cn('card-footer', className)} style={{ marginTop: spacing[4], paddingTop: spacing[4], borderTop: `1px solid rgba(16, 42, 114, 0.1)` }} {...props}>
+export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
+  children,
+  className,
+  ...props
+}) => (
+  <div
+    className={cn('card-footer', className)}
+    style={{
+      marginTop: spacing[4],
+      paddingTop: spacing[4],
+      borderTop: `1px solid rgba(16, 42, 114, 0.1)`,
+    }}
+    {...props}
+  >
     {children}
   </div>
 );
@@ -238,12 +306,12 @@ Container.displayName = 'Container';
 // SECTION
 // ============================================================
 
-export interface SectionProps extends React.HTMLAttributes<HTMLSectionElement> {
+export interface SectionProps extends React.HTMLAttributes<HTMLElement> {
   variant?: 'default' | 'alt' | 'dark';
   size?: 'sm' | 'md' | 'lg';
 }
 
-export const Section = React.forwardRef<HTMLSectionElement, SectionProps>(
+export const Section = React.forwardRef<HTMLElement, SectionProps>(
   ({ children, variant = 'default', size = 'md', className, style, ...props }, ref) => {
     const variantStyles: Record<string, React.CSSProperties> = {
       default: { backgroundColor: colours.white },
@@ -321,14 +389,28 @@ export interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const Stack = React.forwardRef<HTMLDivElement, StackProps>(
-  ({ children, direction = 'vertical', gap = 4, align = 'stretch', justify = 'start', wrap = false, className, style, ...props }, ref) => {
+  (
+    {
+      children,
+      direction = 'vertical',
+      gap = 4,
+      align = 'stretch',
+      justify = 'start',
+      wrap = false,
+      className,
+      style,
+      ...props
+    },
+    ref
+  ) => {
+    const flexDirection = direction === 'vertical' ? 'column' : 'row';
     return (
       <div
         ref={ref}
         className={cn('stack', className)}
         style={{
           display: 'flex',
-          flexDirection: direction,
+          flexDirection,
           gap: spacing[gap],
           alignItems: align,
           justifyContent: justify,
@@ -359,7 +441,10 @@ export const Divider = React.forwardRef<HTMLHRElement, DividerProps>(
   ({ variant = 'default', orientation = 'horizontal', label, className, style, ...props }, ref) => {
     const variantStyles: Record<string, React.CSSProperties> = {
       default: { borderColor: 'rgba(16, 42, 114, 0.1)', borderWidth: '1px' },
-      aurora: { borderImage: 'linear-gradient(135deg, #03C9CA, #067FF2, #3A31F8, #780AFA) 1', borderWidth: '1px' },
+      aurora: {
+        borderImage: 'linear-gradient(135deg, #03C9CA, #067FF2, #3A31F8, #780AFA) 1',
+        borderWidth: '1px',
+      },
       dashed: { borderColor: 'rgba(16, 42, 114, 0.2)', borderWidth: '1px', borderStyle: 'dashed' },
     };
 
@@ -372,7 +457,9 @@ export const Divider = React.forwardRef<HTMLHRElement, DividerProps>(
             width: '1px',
             height: '100%',
             border: 'none',
-            borderLeft: variantStyles[variant].borderColor ? `1px solid ${variantStyles[variant].borderColor}` : 'none',
+            borderLeft: variantStyles[variant].borderColor
+              ? `1px solid ${variantStyles[variant].borderColor}`
+              : 'none',
             borderImage: variantStyles[variant].borderImage,
             ...style,
           }}
@@ -383,10 +470,43 @@ export const Divider = React.forwardRef<HTMLHRElement, DividerProps>(
 
     if (label) {
       return (
-        <div className={cn('divider-with-label', className)} style={{ display: 'flex', alignItems: 'center', gap: spacing[4], ...style }}>
-          <hr ref={ref} className="divider" style={{ flex: 1, border: 'none', borderTop: variantStyles[variant].borderColor ? `1px solid ${variantStyles[variant].borderColor}` : 'none', borderImage: variantStyles[variant].borderImage, ...props.style }} />
-          <span style={{ fontSize: '0.75rem', color: 'rgba(16, 42, 114, 0.6)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
-          <hr className="divider" style={{ flex: 1, border: 'none', borderTop: variantStyles[variant].borderColor ? `1px solid ${variantStyles[variant].borderColor}` : 'none', borderImage: variantStyles[variant].borderImage }} />
+        <div
+          className={cn('divider-with-label', className)}
+          style={{ display: 'flex', alignItems: 'center', gap: spacing[4], ...style }}
+        >
+          <hr
+            ref={ref}
+            className="divider"
+            style={{
+              flex: 1,
+              border: 'none',
+              borderTop: variantStyles[variant].borderColor
+                ? `1px solid ${variantStyles[variant].borderColor}`
+                : 'none',
+              borderImage: variantStyles[variant].borderImage,
+            }}
+          />
+          <span
+            style={{
+              fontSize: '0.75rem',
+              color: 'rgba(16, 42, 114, 0.6)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+            }}
+          >
+            {label}
+          </span>
+          <hr
+            className="divider"
+            style={{
+              flex: 1,
+              border: 'none',
+              borderTop: variantStyles[variant].borderColor
+                ? `1px solid ${variantStyles[variant].borderColor}`
+                : 'none',
+              borderImage: variantStyles[variant].borderImage,
+            }}
+          />
         </div>
       );
     }
@@ -397,7 +517,9 @@ export const Divider = React.forwardRef<HTMLHRElement, DividerProps>(
         className={cn('divider', className)}
         style={{
           border: 'none',
-          borderTop: variantStyles[variant].borderColor ? `1px solid ${variantStyles[variant].borderColor}` : 'none',
+          borderTop: variantStyles[variant].borderColor
+            ? `1px solid ${variantStyles[variant].borderColor}`
+            : 'none',
           borderImage: variantStyles[variant].borderImage,
           ...style,
         }}

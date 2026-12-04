@@ -28,7 +28,7 @@ export const colours = {
   // Background
   background: {
     DEFAULT: '#FFFFFF', // White
-    dark: '#102A72',    // Dark Navy
+    dark: '#102A72', // Dark Navy
   },
 
   // Text
@@ -37,16 +37,16 @@ export const colours = {
     onPrimary: '#FFFFFF', // White on Deep Blue/Purple/Electric Blue/Dark Navy
     onDarkNavy: '#FFFFFF',
     onCyan: '#102A72', // Cyan carries text only on Dark Navy
-    link: '#035DF7',   // Links are Deep Blue
-    muted: '#102A72',  // Dark Navy at 60% (rgba(16, 42, 114, 0.6))
+    link: '#035DF7', // Links are Deep Blue
+    muted: '#102A72', // Dark Navy at 60% (rgba(16, 42, 114, 0.6))
   },
 
   // Status colours (never used alone - always with icon/label)
   status: {
     success: '#035DF7', // Deep Blue with check icon
     warning: '#780AFA', // Purple with alert icon
-    error: '#035DF7',   // Deep Blue with error icon
-    info: '#067FF2',    // InnovaSci Blue with info icon
+    error: '#035DF7', // Deep Blue with error icon
+    info: '#067FF2', // InnovaSci Blue with info icon
   },
 
   // Focus ring
@@ -83,12 +83,12 @@ export const greys = {
 // Contrast ratios against white (WCAG 2.1 AA)
 // Normal text needs 4.5:1, large text/UI components need 3:1
 export const contrastRatios = {
-  purple: 6.52,      // PASS
-  blue: 3.94,        // PASS for large text only
-  deepBlue: 5.37,    // PASS
-  cyan: 2.06,        // FAIL on white, PASS on Dark Navy (6.40)
+  purple: 6.52, // PASS
+  blue: 3.94, // PASS for large text only
+  deepBlue: 5.37, // PASS
+  cyan: 2.06, // FAIL on white, PASS on Dark Navy (6.40)
   electricBlue: 7.06, // PASS
-  darkNavy: 13.16,   // PASS
+  darkNavy: 13.16, // PASS
 } as const;
 
 // Usage rules (enforced by CI)
@@ -103,8 +103,14 @@ export const colourUsageRules = {
   bodyText: { colour: 'darkNavy', background: 'white' },
   links: { colour: 'deepBlue' },
   primaryButtons: { colours: ['deepBlue', 'purple', 'electricBlue', 'darkNavy'], text: 'white' },
-  innovaSciBlue: { allowed: ['largeText', 'icons', 'chartFills'], forbidden: ['bodyTextOnWhite', 'whiteText'] },
-  cyan: { allowed: ['textOnDarkNavy', 'decoration', 'chartFills', 'highlights'], forbidden: ['textOnWhite'] },
+  innovaSciBlue: {
+    allowed: ['largeText', 'icons', 'chartFills'],
+    forbidden: ['bodyTextOnWhite', 'whiteText'],
+  },
+  cyan: {
+    allowed: ['textOnDarkNavy', 'decoration', 'chartFills', 'highlights'],
+    forbidden: ['textOnWhite'],
+  },
   electricBlue: { allowed: ['aiFeatures', 'focusRings'] },
   status: { rule: 'neverAlone', requires: ['icon', 'label'] },
 } as const;

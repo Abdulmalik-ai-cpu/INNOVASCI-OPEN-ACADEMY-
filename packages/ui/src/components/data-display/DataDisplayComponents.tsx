@@ -44,10 +44,29 @@ export function Table<T>({
   className,
 }: TableProps<T>) {
   return (
-    <div className={cn('table-container', className)} style={{ overflowX: 'auto', borderRadius: borderRadius.xl, border: `1px solid rgba(16, 42, 114, 0.1)`, backgroundColor: colours.white }}>
+    <div
+      className={cn('table-container', className)}
+      style={{
+        overflowX: 'auto',
+        borderRadius: borderRadius.xl,
+        border: `1px solid rgba(16, 42, 114, 0.1)`,
+        backgroundColor: colours.white,
+      }}
+    >
       {loading ? (
         <div style={{ padding: spacing[8], textAlign: 'center', color: 'rgba(16, 42, 114, 0.5)' }}>
-          <div className="animate-spin" style={{ width: 32, height: 32, border: `3px solid ${colours.deepBlue}`, borderTopColor: 'transparent', borderRadius: '50%', margin: '0 auto', animation: 'spin 1s linear infinite' }} />
+          <div
+            className="animate-spin"
+            style={{
+              width: 32,
+              height: 32,
+              border: `3px solid ${colours.deepBlue}`,
+              borderTopColor: 'transparent',
+              borderRadius: '50%',
+              margin: '0 auto',
+              animation: 'spin 1s linear infinite',
+            }}
+          />
           <p style={{ marginTop: spacing[3] }}>Loading...</p>
         </div>
       ) : data.length === 0 ? (
@@ -55,10 +74,17 @@ export function Table<T>({
           {emptyMessage}
         </div>
       ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: typography.fontSize.sm }}>
+        <table
+          style={{ width: '100%', borderCollapse: 'collapse', fontSize: typography.fontSize.sm }}
+        >
           <thead>
-            <tr style={{ backgroundColor: 'rgba(16, 42, 114, 0.03)', borderBottom: `1px solid rgba(16, 42, 114, 0.1)` }}>
-              {columns.map((column) => (
+            <tr
+              style={{
+                backgroundColor: 'rgba(16, 42, 114, 0.03)',
+                borderBottom: `1px solid rgba(16, 42, 114, 0.1)`,
+              }}
+            >
+              {columns.map(column => (
                 <th
                   key={column.key}
                   style={{
@@ -84,20 +110,27 @@ export function Table<T>({
               <tr
                 key={keyExtractor(row)}
                 style={{
-                  borderBottom: rowIndex < data.length - 1 ? `1px solid rgba(16, 42, 114, 0.05)` : 'none',
-                  backgroundColor: striped && rowIndex % 2 === 1 ? 'rgba(16, 42, 114, 0.02)' : 'transparent',
+                  borderBottom:
+                    rowIndex < data.length - 1 ? `1px solid rgba(16, 42, 114, 0.05)` : 'none',
+                  backgroundColor:
+                    striped && rowIndex % 2 === 1 ? 'rgba(16, 42, 114, 0.02)' : 'transparent',
                   cursor: onRowClick ? 'pointer' : 'default',
-                  transition: hoverable ? `background-color ${motion.duration.fast} ${motion.easing.easeOut}` : 'none',
+                  transition: hoverable
+                    ? `background-color ${motion.duration.fast} ${motion.easing.easeOut}`
+                    : 'none',
                 }}
                 onClick={() => onRowClick?.(row)}
-                onMouseOver={(e) => {
-                  if (hoverable && !striped) e.currentTarget.style.backgroundColor = 'rgba(16, 42, 114, 0.03)';
+                onMouseOver={e => {
+                  if (hoverable && !striped)
+                    e.currentTarget.style.backgroundColor = 'rgba(16, 42, 114, 0.03)';
                 }}
-                onMouseOut={(e) => {
-                  if (hoverable) e.currentTarget.style.backgroundColor = striped && rowIndex % 2 === 1 ? 'rgba(16, 42, 114, 0.02)' : 'transparent';
+                onMouseOut={e => {
+                  if (hoverable)
+                    e.currentTarget.style.backgroundColor =
+                      striped && rowIndex % 2 === 1 ? 'rgba(16, 42, 114, 0.02)' : 'transparent';
                 }}
               >
-                {columns.map((column) => (
+                {columns.map(column => (
                   <td
                     key={column.key}
                     style={{
@@ -109,7 +142,9 @@ export function Table<T>({
                       verticalAlign: 'middle',
                     }}
                   >
-                    {column.render ? column.render(row, rowIndex) : String((row as Record<string, unknown>)[column.key] ?? '')}
+                    {column.render
+                      ? column.render(row, rowIndex)
+                      : String((row as Record<string, unknown>)[column.key] ?? '')}
                   </td>
                 ))}
               </tr>
@@ -147,11 +182,21 @@ const variantStyles: Record<BadgeVariant, { bg: string; text: string; dotColor: 
 
 const sizeStyles = {
   sm: { padding: `${spacing[1]} ${spacing[2]}`, fontSize: typography.fontSize.xs, gap: spacing[1] },
-  md: { padding: `${spacing[1.5]} ${spacing[3]}`, fontSize: typography.fontSize.sm, gap: spacing[1.5] },
-  lg: { padding: `${spacing[2]} ${spacing[4]}`, fontSize: typography.fontSize.base, gap: spacing[2] },
+  md: { padding: `${spacing[2]} ${spacing[3]}`, fontSize: typography.fontSize.sm, gap: spacing[2] },
+  lg: {
+    padding: `${spacing[2]} ${spacing[4]}`,
+    fontSize: typography.fontSize.base,
+    gap: spacing[2],
+  },
 };
 
-export const Badge: React.FC<BadgeProps> = ({ children, variant = 'default', size = 'md', dot = false, className }) => {
+export const Badge: React.FC<BadgeProps> = ({
+  children,
+  variant = 'default',
+  size = 'md',
+  dot = false,
+  className,
+}) => {
   const { bg, text, dotColor } = variantStyles[variant];
   const sizes = sizeStyles[size];
 
@@ -170,10 +215,19 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = 'default', siz
         borderRadius: borderRadius.full,
         padding: sizes.padding,
         lineHeight: 1,
-        ...cn(className),
       }}
     >
-      {dot && <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: dotColor, flexShrink: 0 }} />}
+      {dot && (
+        <span
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: '50%',
+            backgroundColor: dotColor,
+            flexShrink: 0,
+          }}
+        />
+      )}
       {children}
     </span>
   );
@@ -200,11 +254,25 @@ const sizeMap = {
   xl: 80,
 };
 
-export const Avatar: React.FC<AvatarProps> = ({ src, alt, name, size = 'md', shape = 'circle', className }) => {
+export const Avatar: React.FC<AvatarProps> = ({
+  src,
+  alt,
+  name,
+  size = 'md',
+  shape = 'circle',
+  className,
+}) => {
   const dimension = sizeMap[size];
   const fontSizeMap = { xs: 8, sm: 10, md: 14, lg: 18, xl: 28 };
 
-  const initials = name ? name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2) : '?';
+  const initials = name
+    ? name
+        .split(' ')
+        .map(n => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2)
+    : '?';
 
   return (
     <div
@@ -225,7 +293,15 @@ export const Avatar: React.FC<AvatarProps> = ({ src, alt, name, size = 'md', sha
         flexShrink: 0,
       }}
     >
-      {src ? <img src={src} alt={alt || name || 'Avatar'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initials}
+      {src ? (
+        <img
+          src={src}
+          alt={alt || name || 'Avatar'}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+      ) : (
+        initials
+      )}
     </div>
   );
 };
@@ -244,17 +320,57 @@ export interface StatProps {
 }
 
 export const Stat: React.FC<StatProps> = ({ label, value, change, icon, trend, className }) => (
-  <div className={cn('stat', className)} style={{ padding: spacing[6], backgroundColor: colours.white, borderRadius: borderRadius.xl, border: `1px solid rgba(16, 42, 114, 0.1)` }}>
-    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing[4] }}>
+  <div
+    className={cn('stat', className)}
+    style={{
+      padding: spacing[6],
+      backgroundColor: colours.white,
+      borderRadius: borderRadius.xl,
+      border: `1px solid rgba(16, 42, 114, 0.1)`,
+    }}
+  >
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        gap: spacing[4],
+      }}
+    >
       <div>
-        <p style={{ fontSize: typography.fontSize.xs, fontWeight: 600, color: 'rgba(16, 42, 114, 0.6)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: 0 }}>
+        <p
+          style={{
+            fontSize: typography.fontSize.xs,
+            fontWeight: 600,
+            color: 'rgba(16, 42, 114, 0.6)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+            margin: 0,
+          }}
+        >
           {label}
         </p>
-        <p style={{ fontFamily: typography.fontFamily.display.join(', '), fontSize: typography.fontSize['4xl'], fontWeight: 700, color: colours.darkNavy, margin: `${spacing[2]} 0 0 0`, lineHeight: 1 }}>
+        <p
+          style={{
+            fontFamily: typography.fontFamily.display.join(', '),
+            fontSize: typography.fontSize['4xl'],
+            fontWeight: 700,
+            color: colours.darkNavy,
+            margin: `${spacing[2]} 0 0 0`,
+            lineHeight: 1,
+          }}
+        >
           {value}
         </p>
         {change && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: spacing[1], marginTop: spacing[2] }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing[1],
+              marginTop: spacing[2],
+            }}
+          >
             <span
               style={{
                 fontSize: typography.fontSize.sm,
@@ -265,11 +381,36 @@ export const Stat: React.FC<StatProps> = ({ label, value, change, icon, trend, c
                 gap: spacing[1],
               }}
             >
-              {trend === 'up' && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 15l-6-6-6 6" /></svg>}
-              {trend === 'down' && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>}
-              {change.value >= 0 ? '+' : ''}{change.value}%
+              {trend === 'up' && (
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M18 15l-6-6-6 6" />
+                </svg>
+              )}
+              {trend === 'down' && (
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              )}
+              {change.value >= 0 ? '+' : ''}
+              {change.value}%
             </span>
-            <span style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)' }}>{change.label}</span>
+            <span style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)' }}>
+              {change.label}
+            </span>
           </div>
         )}
       </div>
@@ -305,7 +446,15 @@ const progressSizeStyles = {
   lg: { height: 12, borderRadius: 6, fontSize: typography.fontSize.base },
 };
 
-export const Progress: React.FC<ProgressProps> = ({ value, max = 100, label, showValue = true, size = 'md', variant = 'default', className }) => {
+export const Progress: React.FC<ProgressProps> = ({
+  value,
+  max = 100,
+  label,
+  showValue = true,
+  size = 'md',
+  variant = 'default',
+  className,
+}) => {
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
   const color = progressVariantColors[variant];
   const sizes = progressSizeStyles[size];
@@ -314,11 +463,27 @@ export const Progress: React.FC<ProgressProps> = ({ value, max = 100, label, sho
     <div className={cn('progress', className)} style={{ width: '100%' }}>
       {(label || showValue) && (
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: spacing[1] }}>
-          {label && <span style={{ fontSize: sizes.fontSize, fontWeight: 500, color: colours.darkNavy }}>{label}</span>}
-          {showValue && <span style={{ fontSize: sizes.fontSize, fontWeight: 600, color: color }}>{Math.round(percentage)}%</span>}
+          {label && (
+            <span style={{ fontSize: sizes.fontSize, fontWeight: 500, color: colours.darkNavy }}>
+              {label}
+            </span>
+          )}
+          {showValue && (
+            <span style={{ fontSize: sizes.fontSize, fontWeight: 600, color: color }}>
+              {Math.round(percentage)}%
+            </span>
+          )}
         </div>
       )}
-      <div style={{ width: '100%', height: sizes.height, backgroundColor: 'rgba(16, 42, 114, 0.1)', borderRadius: sizes.borderRadius, overflow: 'hidden' }}>
+      <div
+        style={{
+          width: '100%',
+          height: sizes.height,
+          backgroundColor: 'rgba(16, 42, 114, 0.1)',
+          borderRadius: sizes.borderRadius,
+          overflow: 'hidden',
+        }}
+      >
         <div
           style={{
             width: `${percentage}%`,
@@ -365,25 +530,86 @@ const timelineVariantColors = {
   error: colours.deepBlue,
 };
 
-export const Timeline: React.FC<TimelineProps> = ({ items, orientation = 'vertical', className }) => {
+export const Timeline: React.FC<TimelineProps> = ({
+  items,
+  orientation = 'vertical',
+  className,
+}) => {
   if (orientation === 'horizontal') {
     // Horizontal timeline implementation
     return (
-      <div className={cn('timeline timeline-horizontal', className)} style={{ overflowX: 'auto', padding: spacing[4] }}>
+      <div
+        className={cn('timeline timeline-horizontal', className)}
+        style={{ overflowX: 'auto', padding: spacing[4] }}
+      >
         <div style={{ display: 'flex', gap: spacing[8], minWidth: 'max-content' }}>
           {items.map((item, index) => (
-            <div key={item.id} style={{ flexShrink: 0, textAlign: 'center', position: 'relative', width: 200 }}>
+            <div
+              key={item.id}
+              style={{ flexShrink: 0, textAlign: 'center', position: 'relative', width: 200 }}
+            >
               {/* Connecting line */}
               {index < items.length - 1 && (
-                <div style={{ position: 'absolute', top: 20, left: '50%', right: '-50%', height: 2, backgroundColor: 'rgba(16, 42, 114, 0.1)', zIndex: 0 }} />
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 20,
+                    left: '50%',
+                    right: '-50%',
+                    height: 2,
+                    backgroundColor: 'rgba(16, 42, 114, 0.1)',
+                    zIndex: 0,
+                  }}
+                />
               )}
-              <div style={{ position: 'relative', zIndex: 1, width: 40, height: 40, borderRadius: '50%', margin: '0 auto', backgroundColor: timelineVariantColors[item.variant || 'default'], display: 'flex', alignItems: 'center', justifyContent: 'center', color: colours.white }}>
+              <div
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  width: 40,
+                  height: 40,
+                  borderRadius: '50%',
+                  margin: '0 auto',
+                  backgroundColor: timelineVariantColors[item.variant || 'default'],
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: colours.white,
+                }}
+              >
                 {item.icon}
               </div>
               <div style={{ marginTop: spacing[3] }}>
-                <p style={{ fontWeight: 600, fontSize: typography.fontSize.sm, color: colours.darkNavy, margin: 0 }}>{item.title}</p>
-                {item.description && <p style={{ fontSize: typography.fontSize.xs, color: 'rgba(16, 42, 114, 0.6)', margin: `${spacing[1]} 0 0 0` }}>{item.description}</p>}
-                <p style={{ fontSize: typography.fontSize.xs, color: 'rgba(16, 42, 114, 0.5)', margin: `${spacing[2]} 0 0 0` }}>{new Date(item.timestamp).toLocaleDateString()}</p>
+                <p
+                  style={{
+                    fontWeight: 600,
+                    fontSize: typography.fontSize.sm,
+                    color: colours.darkNavy,
+                    margin: 0,
+                  }}
+                >
+                  {item.title}
+                </p>
+                {item.description && (
+                  <p
+                    style={{
+                      fontSize: typography.fontSize.xs,
+                      color: 'rgba(16, 42, 114, 0.6)',
+                      margin: `${spacing[1]} 0 0 0`,
+                    }}
+                  >
+                    {item.description}
+                  </p>
+                )}
+                <p
+                  style={{
+                    fontSize: typography.fontSize.xs,
+                    color: 'rgba(16, 42, 114, 0.5)',
+                    margin: `${spacing[2]} 0 0 0`,
+                  }}
+                >
+                  {new Date(item.timestamp).toLocaleDateString()}
+                </p>
               </div>
             </div>
           ))}
@@ -395,9 +621,25 @@ export const Timeline: React.FC<TimelineProps> = ({ items, orientation = 'vertic
   return (
     <div className={cn('timeline timeline-vertical', className)}>
       {items.map((item, index) => (
-        <div key={item.id} style={{ display: 'flex', gap: spacing[4], position: 'relative', paddingBottom: index < items.length - 1 ? spacing[8] : 0 }}>
+        <div
+          key={item.id}
+          style={{
+            display: 'flex',
+            gap: spacing[4],
+            position: 'relative',
+            paddingBottom: index < items.length - 1 ? spacing[8] : 0,
+          }}
+        >
           {/* Timeline line */}
-          <div style={{ position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div
+            style={{
+              position: 'relative',
+              flexShrink: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
             {/* Dot */}
             <div
               style={{
@@ -417,20 +659,66 @@ export const Timeline: React.FC<TimelineProps> = ({ items, orientation = 'vertic
             </div>
             {/* Connecting line */}
             {index < items.length - 1 && (
-              <div style={{ width: 2, flex: 1, backgroundColor: 'rgba(16, 42, 114, 0.1)', marginTop: spacing[2] }} />
+              <div
+                style={{
+                  width: 2,
+                  flex: 1,
+                  backgroundColor: 'rgba(16, 42, 114, 0.1)',
+                  marginTop: spacing[2],
+                }}
+              />
             )}
           </div>
 
           {/* Content */}
           <div style={{ flex: 1, paddingTop: spacing[1] }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing[4] }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: spacing[4],
+              }}
+            >
               <div>
-                <p style={{ fontWeight: 600, fontSize: typography.fontSize.base, color: colours.darkNavy, margin: 0 }}>{item.title}</p>
-                {item.description && <p style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)', margin: `${spacing[1]} 0 0 0` }}>{item.description}</p>}
+                <p
+                  style={{
+                    fontWeight: 600,
+                    fontSize: typography.fontSize.base,
+                    color: colours.darkNavy,
+                    margin: 0,
+                  }}
+                >
+                  {item.title}
+                </p>
+                {item.description && (
+                  <p
+                    style={{
+                      fontSize: typography.fontSize.sm,
+                      color: 'rgba(16, 42, 114, 0.6)',
+                      margin: `${spacing[1]} 0 0 0`,
+                    }}
+                  >
+                    {item.description}
+                  </p>
+                )}
                 {item.meta && <div style={{ marginTop: spacing[2] }}>{item.meta}</div>}
               </div>
-              <time style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.5)', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                {new Date(item.timestamp).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              <time
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: 'rgba(16, 42, 114, 0.5)',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                {new Date(item.timestamp).toLocaleDateString(undefined, {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
               </time>
             </div>
           </div>
@@ -459,15 +747,21 @@ export interface AccordionProps {
   onChange?: (openIds: string[]) => void;
 }
 
-export const Accordion: React.FC<AccordionProps> = ({ items, allowMultiple = false, defaultOpen = [], className, onChange }) => {
+export const Accordion: React.FC<AccordionProps> = ({
+  items,
+  allowMultiple = false,
+  defaultOpen = [],
+  className,
+  onChange,
+}) => {
   const [openIds, setOpenIds] = React.useState<string[]>(defaultOpen);
 
   const toggle = (id: string) => {
-    setOpenIds((prev) => {
+    setOpenIds(prev => {
       const isOpen = prev.includes(id);
       let next: string[];
       if (isOpen) {
-        next = prev.filter((i) => i !== id);
+        next = prev.filter(i => i !== id);
       } else {
         next = allowMultiple ? [...prev, id] : [id];
       }
@@ -477,9 +771,20 @@ export const Accordion: React.FC<AccordionProps> = ({ items, allowMultiple = fal
   };
 
   return (
-    <div className={cn('accordion', className)} style={{ border: `1px solid rgba(16, 42, 114, 0.1)`, borderRadius: borderRadius.xl, overflow: 'hidden', backgroundColor: colours.white }}>
+    <div
+      className={cn('accordion', className)}
+      style={{
+        border: `1px solid rgba(16, 42, 114, 0.1)`,
+        borderRadius: borderRadius.xl,
+        overflow: 'hidden',
+        backgroundColor: colours.white,
+      }}
+    >
       {items.map((item, index) => (
-        <div key={item.id} style={{ borderTop: index > 0 ? `1px solid rgba(16, 42, 114, 0.1)` : 'none' }}>
+        <div
+          key={item.id}
+          style={{ borderTop: index > 0 ? `1px solid rgba(16, 42, 114, 0.1)` : 'none' }}
+        >
           <button
             type="button"
             disabled={item.disabled}
@@ -531,7 +836,9 @@ export const Accordion: React.FC<AccordionProps> = ({ items, allowMultiple = fal
               overflow: 'hidden',
               maxHeight: openIds.includes(item.id) ? '500px' : 0,
               transition: `max-height ${motion.duration.normal} ${motion.easing.easeOut}, padding ${motion.duration.fast} ${motion.easing.easeOut}`,
-              padding: openIds.includes(item.id) ? `0 ${spacing[4]} ${spacing[4]} ${spacing[4]}` : `0 ${spacing[4]}`,
+              padding: openIds.includes(item.id)
+                ? `0 ${spacing[4]} ${spacing[4]} ${spacing[4]}`
+                : `0 ${spacing[4]}`,
               opacity: openIds.includes(item.id) ? 1 : 0,
             }}
           >

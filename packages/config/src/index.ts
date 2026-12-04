@@ -1,7 +1,7 @@
 /**
  * InnovaSci Open Academy Configuration
  * Centralized configuration with Zod validation
- * 
+ *
  * @package @innovasci/config
  * @version 0.0.0
  */
@@ -82,7 +82,8 @@ export function getConfig(): z.infer<typeof EnvSchema> {
   if (cachedConfig) return cachedConfig;
 
   // In browser, we only have NEXT_PUBLIC_* vars
-  const isServer = typeof window === 'undefined';
+  const isServer =
+    typeof process !== 'undefined' && process.versions != null && process.versions.node != null;
 
   const env = {
     NODE_ENV: process.env.NODE_ENV,
@@ -107,7 +108,9 @@ export function getConfig(): z.infer<typeof EnvSchema> {
     CLOUDFLARE_ACCOUNT_ID: isServer ? process.env.CLOUDFLARE_ACCOUNT_ID : undefined,
     CLOUDFLARE_R2_ACCOUNT_ID: isServer ? process.env.CLOUDFLARE_R2_ACCOUNT_ID : undefined,
     CLOUDFLARE_R2_ACCESS_KEY_ID: isServer ? process.env.CLOUDFLARE_R2_ACCESS_KEY_ID : undefined,
-    CLOUDFLARE_R2_SECRET_ACCESS_KEY: isServer ? process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY : undefined,
+    CLOUDFLARE_R2_SECRET_ACCESS_KEY: isServer
+      ? process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY
+      : undefined,
     CLOUDFLARE_R2_BUCKET: isServer ? process.env.CLOUDFLARE_R2_BUCKET : undefined,
     SENTRY_DSN: process.env.SENTRY_DSN,
     SENTRY_ORG: process.env.SENTRY_ORG,
@@ -122,7 +125,7 @@ export function getConfig(): z.infer<typeof EnvSchema> {
   const result = EnvSchema.safeParse(env);
 
   if (!result.success) {
-    const errors = result.error.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join('\n');
+    const errors = result.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join('\n');
     throw new Error(`Invalid environment configuration:\n${errors}`);
   }
 
@@ -264,7 +267,9 @@ export const subdomains = {
 } as const;
 
 export function getSubdomainConfig(subdomain: string) {
-  const baseDomain = getConfig().NEXT_PUBLIC_APP_URL.replace(/^https?:\/\//, '').replace(/^www\./, '');
+  const baseDomain = getConfig()
+    .NEXT_PUBLIC_APP_URL.replace(/^https?:\/\//, '')
+    .replace(/^www\./, '');
 
   switch (subdomain) {
     case subdomains.www:

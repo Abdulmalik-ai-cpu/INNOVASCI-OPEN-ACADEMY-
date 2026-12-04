@@ -1,18 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Inter_Display, Lora } from 'next/font/google';
+import { Inter, Lora } from 'next/font/google';
 import './styles/globals.css';
 
 // Fonts
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
-  display: 'swap',
-  weight: ['400', '500', '600', '700'],
-});
-
-const interDisplay = Inter_Display({
-  subsets: ['latin'],
-  variable: '--font-inter-display',
   display: 'swap',
   weight: ['400', '500', '600', '700'],
 });
@@ -29,8 +22,15 @@ export const metadata: Metadata = {
     default: 'InnovaSci Open Academy',
     template: '%s | InnovaSci Open Academy',
   },
-  description: 'Professional career programmes in computational sciences. Learn without limits. Lead without fear.',
-  keywords: ['computational sciences', 'professional programmes', 'online learning', 'career development', 'Nigeria'],
+  description:
+    'Professional career programmes in computational sciences. Learn without limits. Lead without fear.',
+  keywords: [
+    'computational sciences',
+    'professional programmes',
+    'online learning',
+    'career development',
+    'Nigeria',
+  ],
   authors: [{ name: 'InnovaSci Open Academy' }],
   creator: 'InnovaSci Open Academy',
   publisher: 'InnovaSci Open Academy',
@@ -69,13 +69,9 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" class={`${inter.variable} ${interDisplay.variable} ${lora.variable}`}>
+    <html lang="en" className={`${inter.variable} ${lora.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

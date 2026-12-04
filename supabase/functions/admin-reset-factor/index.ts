@@ -29,17 +29,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     if (body.approver_1_id === body.approver_2_id) {
-      return new Response(
-        JSON.stringify({ error: 'Approvers must be different people' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'Approvers must be different people' }), {
+        status: 400,
+      });
     }
 
     if (body.approver_1_id === body.user_id || body.approver_2_id === body.user_id) {
-      return new Response(
-        JSON.stringify({ error: 'Approvers cannot be the subject' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'Approvers cannot be the subject' }), {
+        status: 400,
+      });
     }
 
     const supabase = createClient(
@@ -101,7 +99,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     ]);
 
     return new Response(
-      JSON.stringify({ request_id: data.id, message: 'Factor reset requested. Two approvers notified.' }),
+      JSON.stringify({
+        request_id: data.id,
+        message: 'Factor reset requested. Two approvers notified.',
+      }),
       { status: 201, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (err) {

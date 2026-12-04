@@ -21,17 +21,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const body: StepUpVerifyRequest = await req.json();
 
     if (!body.challenge_id || !body.code) {
-      return new Response(
-        JSON.stringify({ error: 'challenge_id and code are required' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'challenge_id and code are required' }), {
+        status: 400,
+      });
     }
 
     if (body.code.length !== 6 || !/^\d{6}$/.test(body.code)) {
-      return new Response(
-        JSON.stringify({ error: 'Code must be 6 digits' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'Code must be 6 digits' }), { status: 400 });
     }
 
     const supabase = createClient(
@@ -51,17 +47,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
       .single();
 
     if (challengeError || !challenge) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid or expired challenge' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'Invalid or expired challenge' }), {
+        status: 400,
+      });
     }
 
     // Verify code
-    const { data: verified, error: verifyError } = await supabase.rpc('core.verify_stepup_challenge', {
-      p_challenge_id: body.challenge_id,
-      p_code: body.code,
-    });
+    const { data: verified, error: verifyError } = await supabase.rpc(
+      'core.verify_stepup_challenge',
+      {
+        p_challenge_id: body.challenge_id,
+        p_code: body.code,
+      }
+    );
 
     if (verifyError) {
       console.error('Database error:', verifyError);
@@ -69,14 +67,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     if (!verified) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid code' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'Invalid code' }), { status: 400 });
     }
 
     return new Response(
-      JSON.stringify({ message: 'Step-up verified. You can now proceed.', grant_duration_minutes: 30 }),
+      JSON.stringify({
+        message: 'Step-up verified. You can now proceed.',
+        grant_duration_minutes: 30,
+      }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (err) {

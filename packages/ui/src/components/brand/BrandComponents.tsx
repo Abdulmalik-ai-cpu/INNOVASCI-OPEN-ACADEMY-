@@ -7,12 +7,12 @@ import React from 'react';
 import { cn } from '../../utils';
 
 // Seal SVG (simplified - replace with actual seal SVG)
-const SealSVG: React.FC<{ className?: string; width?: number; height?: number; variant?: 'colour' | 'navy' | 'white' }> = ({
-  className,
-  width = 48,
-  height = 48,
-  variant = 'colour',
-}) => (
+const SealSVG: React.FC<{
+  className?: string;
+  width?: number;
+  height?: number;
+  variant?: 'colour' | 'navy' | 'white';
+}> = ({ className, width = 48, height = 48, variant = 'colour' }) => (
   <svg
     width={width}
     height={height}
@@ -24,7 +24,13 @@ const SealSVG: React.FC<{ className?: string; width?: number; height?: number; v
     aria-label="InnovaSci Open Academy Seal"
   >
     {/* Flask and brain-circuit emblem */}
-    <circle cx="60" cy="60" r="55" stroke={variant === 'white' ? '#FFFFFF' : variant === 'navy' ? '#102A72' : '#780AFA'} strokeWidth="3" />
+    <circle
+      cx="60"
+      cy="60"
+      r="55"
+      stroke={variant === 'white' ? '#FFFFFF' : variant === 'navy' ? '#102A72' : '#780AFA'}
+      strokeWidth="3"
+    />
     {/* Simplified flask shape */}
     <path
       d="M60 25 L50 45 L55 45 L55 80 L65 80 L65 45 L70 45 Z"
@@ -44,7 +50,14 @@ const SealSVG: React.FC<{ className?: string; width?: number; height?: number; v
       fill="none"
     />
     {/* Tagline ring text (simplified) */}
-    <text x="60" y="100" textAnchor="middle" fontSize="6" fill={variant === 'white' ? '#FFFFFF' : variant === 'navy' ? '#102A72' : '#780AFA'} fontWeight="bold">
+    <text
+      x="60"
+      y="100"
+      textAnchor="middle"
+      fontSize="6"
+      fill={variant === 'white' ? '#FFFFFF' : variant === 'navy' ? '#102A72' : '#780AFA'}
+      fontWeight="bold"
+    >
       Learn without limits. Lead without fear.
     </text>
   </svg>
@@ -83,11 +96,7 @@ export interface SealProps {
   className?: string;
 }
 
-export const Seal: React.FC<SealProps> = ({
-  size = 'md',
-  variant = 'colour',
-  className,
-}) => {
+export const Seal: React.FC<SealProps> = ({ size = 'md', variant = 'colour', className }) => {
   const sizeMap = {
     sm: 32,
     md: 48,
@@ -135,11 +144,27 @@ export const HorizontalLockup: React.FC<HorizontalLockupProps> = ({
     <div className={cn('flex items-center gap-4', className)} style={{ color: textColor }}>
       <Seal size="md" variant={variant} />
       <div>
-        <span style={{ fontFamily: 'Inter Display, Inter, system-ui, sans-serif', fontWeight: 700, fontSize: '1.5rem' }}>
+        <span
+          style={{
+            fontFamily: 'Inter Display, Inter, system-ui, sans-serif',
+            fontWeight: 700,
+            fontSize: '1.5rem',
+          }}
+        >
           InnovaSci Open Academy
         </span>
         {showTagline && (
-          <div style={{ fontFamily: 'Inter Display, Inter, system-ui, sans-serif', fontWeight: 700, fontSize: '0.75rem', color: taglineColor, textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '0.25rem' }}>
+          <div
+            style={{
+              fontFamily: 'Inter Display, Inter, system-ui, sans-serif',
+              fontWeight: 700,
+              fontSize: '0.75rem',
+              color: taglineColor,
+              textTransform: 'uppercase',
+              letterSpacing: '0.1em',
+              marginTop: '0.25rem',
+            }}
+          >
             Learn without limits. Lead without fear.
           </div>
         )}
@@ -165,7 +190,14 @@ export const PoweredBy: React.FC<PoweredByProps> = ({ variant = 'colour', classN
     <div className={cn('flex items-center gap-2 text-sm', className)} style={{ color: textColor }}>
       <span style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>Powered by</span>
       {/* InnovaSci parent emblem - simplified */}
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
         <circle cx="10" cy="10" r="9" stroke={emblemColor} strokeWidth="1.5" />
         <path d="M10 5 L8 10 L12 10 Z" fill={emblemColor} />
         <path d="M10 15 L8 10 L12 10 Z" fill={emblemColor} />
@@ -187,11 +219,7 @@ export interface TaglineProps {
   className?: string;
 }
 
-export const Tagline: React.FC<TaglineProps> = ({
-  variant = 'colour',
-  size = 'md',
-  className,
-}) => {
+export const Tagline: React.FC<TaglineProps> = ({ variant = 'colour', size = 'md', className }) => {
   const colorMap = {
     colour: '#780AFA',
     navy: '#102A72',

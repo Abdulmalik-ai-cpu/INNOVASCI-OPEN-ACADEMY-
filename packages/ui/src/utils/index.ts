@@ -50,11 +50,7 @@ export function formatDateTime(
 /**
  * Format currency (NGN default)
  */
-export function formatCurrency(
-  amount: number,
-  currency = 'NGN',
-  locale = 'en-NG'
-): string {
+export function formatCurrency(amount: number, currency = 'NGN', locale = 'en-NG'): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
@@ -77,7 +73,7 @@ export function truncate(text: string, maxLength: number): string {
 export function getInitials(name: string): string {
   return name
     .split(' ')
-    .map((n) => n[0])
+    .map(n => n[0])
     .join('')
     .toUpperCase()
     .slice(0, 2);
@@ -180,7 +176,7 @@ export function isEmpty(obj: unknown): boolean {
  * Sleep utility for async operations
  */
 export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /**

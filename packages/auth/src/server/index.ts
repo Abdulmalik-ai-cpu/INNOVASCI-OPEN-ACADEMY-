@@ -65,7 +65,9 @@ export function getServiceClient(): SupabaseClient {
     {
       auth: { persistSession: false },
       cookies: {
-        get() { return undefined; },
+        get() {
+          return undefined;
+        },
         set() {},
         remove() {},
       },
@@ -81,13 +83,17 @@ export function getServiceClient(): SupabaseClient {
 
 export async function getServerSession(): Promise<Session | null> {
   const supabase = createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   return session;
 }
 
 export async function getServerUser(): Promise<User | null> {
   const supabase = createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   return user;
 }
 
@@ -155,10 +161,7 @@ export async function checkHasRole(
 /**
  * Check if user is in scope for a unit (server-side, uses core.in_scope RPC)
  */
-export async function checkInScope(
-  unitType: OrgUnitType,
-  unitId: string
-): Promise<boolean> {
+export async function checkInScope(unitType: OrgUnitType, unitId: string): Promise<boolean> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase.rpc('core.in_scope', {
     p_unit_type: unitType,
@@ -185,7 +188,10 @@ export async function checkIsPanelMember(panelId: string): Promise<boolean> {
  */
 export async function checkIsRecused(userId: string, caseRef: string): Promise<boolean> {
   const supabase = createServerSupabaseClient();
-  const { data, error } = await supabase.rpc('core.is_recused', { p_user_id: userId, p_case_ref: caseRef });
+  const { data, error } = await supabase.rpc('core.is_recused', {
+    p_user_id: userId,
+    p_case_ref: caseRef,
+  });
 
   if (error) return false;
   return data as boolean;
@@ -254,12 +260,28 @@ export async function adminRevokeRole(assignmentId: string, reason: string) {
 
 export async function getSetting(key: string, scopeType?: OrgUnitType, scopeId?: string) {
   const supabase = createServerSupabaseClient();
-  return supabase.rpc('platform.settings_get', { p_key: key, p_scope_type: scopeType, p_scope_id: scopeId });
+  return supabase.rpc('platform.settings_get', {
+    p_key: key,
+    p_scope_type: scopeType,
+    p_scope_id: scopeId,
+  });
 }
 
-export async function setSetting(key: string, value: unknown, scopeType?: OrgUnitType, scopeId?: string, reason?: string) {
+export async function setSetting(
+  key: string,
+  value: unknown,
+  scopeType?: OrgUnitType,
+  scopeId?: string,
+  reason?: string
+) {
   const supabase = createServerSupabaseClient();
-  return supabase.rpc('platform.settings_set', { p_key: key, p_value: value, p_scope_type: scopeType, p_scope_id: scopeId, p_reason: reason });
+  return supabase.rpc('platform.settings_set', {
+    p_key: key,
+    p_value: value,
+    p_scope_type: scopeType,
+    p_scope_id: scopeId,
+    p_reason: reason,
+  });
 }
 
 // ============================================================
@@ -296,7 +318,9 @@ export async function updateSession(request: Request) {
   const response = new Response(null, { status: 200 });
 
   // Refresh session if needed
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
 
   if (session) {
     // Session exists, refresh if needed
@@ -324,7 +348,10 @@ export async function protectRoute(options: ProtectedRouteOptions = {}) {
 
   const session = await getServerSession();
   if (!session) {
-    return { allowed: false, redirect: `${redirectTo}?redirect=${encodeURIComponent(window.location.pathname)}` };
+    return {
+      allowed: false,
+      redirect: `${redirectTo}?redirect=${encodeURIComponent(window.location.pathname)}`,
+    };
   }
 
   if (requiredRole) {

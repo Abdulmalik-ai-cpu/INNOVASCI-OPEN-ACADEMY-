@@ -25,10 +25,32 @@ interface BootstrapOptions {
 function generateRandomCredential(): string {
   // Generate a secure random credential: 4 words + 4 digits
   const words = [
-    'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel',
-    'india', 'juliet', 'kilo', 'lima', 'mike', 'november', 'oscar', 'papa',
-    'quebec', 'romeo', 'sierra', 'tango', 'uniform', 'victor', 'whiskey', 'xray',
-    'yankee', 'zulu'
+    'alpha',
+    'bravo',
+    'charlie',
+    'delta',
+    'echo',
+    'foxtrot',
+    'golf',
+    'hotel',
+    'india',
+    'juliet',
+    'kilo',
+    'lima',
+    'mike',
+    'november',
+    'oscar',
+    'papa',
+    'quebec',
+    'romeo',
+    'sierra',
+    'tango',
+    'uniform',
+    'victor',
+    'whiskey',
+    'xray',
+    'yankee',
+    'zulu',
   ];
 
   const selected = [];
@@ -105,8 +127,8 @@ async function createFirstAdmin(options: BootstrapOptions): Promise<void> {
     output: process.stdout,
   });
 
-  const confirmed = await new Promise<boolean>((resolve) => {
-    rl.question('Have you saved the credential? Type "yes" to continue: ', (answer) => {
+  const confirmed = await new Promise<boolean>(resolve => {
+    rl.question('Have you saved the credential? Type "yes" to continue: ', answer => {
       rl.close();
       resolve(answer.trim().toLowerCase() === 'yes');
     });
@@ -139,14 +161,12 @@ async function createFirstAdmin(options: BootstrapOptions): Promise<void> {
   console.log(`✅ Auth user created: ${userId}`);
 
   // Create staff_accounts row (pending until MFA enrolment)
-  const { error: staffError } = await supabase
-    .from('core.staff_accounts')
-    .insert({
-      user_id: userId,
-      status: 'pending',
-      mfa_enrolled_at: null,
-      webauthn_enrolled_at: null,
-    });
+  const { error: staffError } = await supabase.from('core.staff_accounts').insert({
+    user_id: userId,
+    status: 'pending',
+    mfa_enrolled_at: null,
+    webauthn_enrolled_at: null,
+  });
 
   if (staffError) {
     throw new Error(`Failed to create staff account: ${staffError.message}`);
@@ -155,18 +175,16 @@ async function createFirstAdmin(options: BootstrapOptions): Promise<void> {
   console.log('✅ Staff account created (pending MFA)');
 
   // Create SuperAdmin role assignment (platform role, no scope)
-  const { error: saError } = await supabase
-    .from('core.role_assignments')
-    .insert({
-      user_id: userId,
-      role_type: 'SuperAdmin',
-      org_unit_type: null,
-      org_unit_id: null,
-      scope_start_date: new Date().toISOString().split('T')[0],
-      scope_end_date: null,
-      assigned_by: userId, // Self-assigned for bootstrap
-      status: 'active',
-    });
+  const { error: saError } = await supabase.from('core.role_assignments').insert({
+    user_id: userId,
+    role_type: 'SuperAdmin',
+    org_unit_type: null,
+    org_unit_id: null,
+    scope_start_date: new Date().toISOString().split('T')[0],
+    scope_end_date: null,
+    assigned_by: userId, // Self-assigned for bootstrap
+    status: 'active',
+  });
 
   if (saError) {
     throw new Error(`Failed to create SuperAdmin role: ${saError.message}`);
@@ -175,18 +193,16 @@ async function createFirstAdmin(options: BootstrapOptions): Promise<void> {
   console.log('✅ SuperAdmin role assigned');
 
   // Create SystemAdmin role assignment
-  const { error: sysError } = await supabase
-    .from('core.role_assignments')
-    .insert({
-      user_id: userId,
-      role_type: 'SystemAdmin',
-      org_unit_type: null,
-      org_unit_id: null,
-      scope_start_date: new Date().toISOString().split('T')[0],
-      scope_end_date: null,
-      assigned_by: userId,
-      status: 'active',
-    });
+  const { error: sysError } = await supabase.from('core.role_assignments').insert({
+    user_id: userId,
+    role_type: 'SystemAdmin',
+    org_unit_type: null,
+    org_unit_id: null,
+    scope_start_date: new Date().toISOString().split('T')[0],
+    scope_end_date: null,
+    assigned_by: userId,
+    status: 'active',
+  });
 
   if (sysError) {
     throw new Error(`Failed to create SystemAdmin role: ${sysError.message}`);
@@ -233,13 +249,23 @@ program
   .description('Bootstrap the first SuperAdmin and SystemAdmin for InnovaSci Open Academy')
   .requiredOption('-e, --email <email>', 'Email for the first admin')
   .requiredOption('-n, --name <name>', 'Legal name for the first admin')
-  .option('-u, --supabase-url <url>', 'Supabase URL (default: SUPABASE_URL env)', process.env.SUPABASE_URL)
-  .option('-k, --service-role-key <key>', 'Service role key (default: SUPABASE_SERVICE_ROLE_KEY env)', process.env.SUPABASE_SERVICE_ROLE_KEY)
+  .option(
+    '-u, --supabase-url <url>',
+    'Supabase URL (default: SUPABASE_URL env)',
+    process.env.SUPABASE_URL
+  )
+  .option(
+    '-k, --service-role-key <key>',
+    'Service role key (default: SUPABASE_SERVICE_ROLE_KEY env)',
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  )
   .option('--dry-run', 'Check prerequisites without making changes')
-  .action(async (options) => {
+  .action(async options => {
     if (!options.supabaseUrl || !options.serviceRoleKey) {
       console.error('❌ Supabase URL and Service Role Key are required');
-      console.error('   Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY environment variables or use --supabase-url/--service-role-key');
+      console.error(
+        '   Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY environment variables or use --supabase-url/--service-role-key'
+      );
       process.exit(1);
     }
 

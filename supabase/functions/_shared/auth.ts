@@ -11,10 +11,7 @@ export interface AuthResult {
   status?: number;
 }
 
-export async function verifyJWT(
-  req: Request,
-  requiredRoles: string[] = []
-): Promise<AuthResult> {
+export async function verifyJWT(req: Request, requiredRoles: string[] = []): Promise<AuthResult> {
   const authHeader = req.headers.get('Authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return { valid: false, error: 'Missing or invalid Authorization header', status: 401 };
@@ -30,7 +27,10 @@ export async function verifyJWT(
 
   // Verify the JWT using Supabase's getClaims equivalent
   // We use the auth admin API to verify
-  const { data: { user }, error } = await supabase.auth.admin.getUserById(
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.admin.getUserById(
     // We need to extract user_id from token first
     // For now, use getUser with the token
     ''

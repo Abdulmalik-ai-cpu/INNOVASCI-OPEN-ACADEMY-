@@ -19,12 +19,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
   try {
     const body: StepUpIssueRequest = await req.json();
 
-    const validPurposes = ['exam', 'payment_change', 'email_change', 'phone_change', 'profile_change'];
+    const validPurposes = [
+      'exam',
+      'payment_change',
+      'email_change',
+      'phone_change',
+      'profile_change',
+    ];
     if (!body.purpose || !validPurposes.includes(body.purpose)) {
-      return new Response(
-        JSON.stringify({ error: 'Valid purpose is required' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'Valid purpose is required' }), { status: 400 });
     }
 
     const supabase = createClient(
@@ -42,10 +45,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
       .single();
 
     if (staffAccount) {
-      return new Response(
-        JSON.stringify({ error: 'Staff must use MFA, not step-up' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'Staff must use MFA, not step-up' }), {
+        status: 400,
+      });
     }
 
     // Issue challenge

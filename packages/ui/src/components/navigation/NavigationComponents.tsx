@@ -5,7 +5,7 @@
 
 import React, { forwardRef, useState } from 'react';
 import { cn } from '../../utils';
-import { colours, borderRadius, spacing, motion, typography } from '../../tokens';
+import { colours, borderRadius, spacing, motion, typography, shadows } from '../../tokens';
 import { Button } from '../layout/LayoutComponents';
 
 // ============================================================
@@ -25,8 +25,22 @@ export interface BreadcrumbProps {
 }
 
 export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, separator = '/', className }) => (
-  <nav className={cn('breadcrumb', className)} aria-label="Breadcrumb" style={{ fontSize: typography.fontSize.sm }}>
-    <ol style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: spacing[2], listStyle: 'none', padding: 0, margin: 0 }}>
+  <nav
+    className={cn('breadcrumb', className)}
+    aria-label="Breadcrumb"
+    style={{ fontSize: typography.fontSize.sm }}
+  >
+    <ol
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: spacing[2],
+        listStyle: 'none',
+        padding: 0,
+        margin: 0,
+      }}
+    >
       {items.map((item, index) => (
         <li key={item.label} style={{ display: 'flex', alignItems: 'center', gap: spacing[2] }}>
           {index > 0 && (
@@ -47,8 +61,8 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, separator = '/', 
                 fontWeight: 500,
                 transition: `color ${motion.duration.fast} ${motion.easing.easeOut}`,
               }}
-              onMouseOver={(e) => (e.currentTarget.style.color = colours.purple)}
-              onMouseOut={(e) => (e.currentTarget.style.color = colours.deepBlue)}
+              onMouseOver={e => (e.currentTarget.style.color = colours.purple)}
+              onMouseOut={e => (e.currentTarget.style.color = colours.deepBlue)}
             >
               {item.label}
             </a>
@@ -102,7 +116,11 @@ export const Tabs: React.FC<TabsProps> = ({
       }),
     },
     pills: {
-      container: { backgroundColor: 'rgba(16, 42, 114, 0.05)', borderRadius: borderRadius.xl, padding: spacing[1] },
+      container: {
+        backgroundColor: 'rgba(16, 42, 114, 0.05)',
+        borderRadius: borderRadius.xl,
+        padding: spacing[1],
+      },
       tab: (isActive: boolean) => ({
         padding: `${spacing[2]} ${spacing[5]}`,
         color: isActive ? colours.white : colours.darkNavy,
@@ -137,8 +155,15 @@ export const Tabs: React.FC<TabsProps> = ({
 
   return (
     <div className={cn('tabs', className)} role="tablist">
-      <div style={{ display: 'flex', gap: variant === 'pills' ? spacing[1] : 0, ...styles.container, width: fullWidth ? '100%' : 'auto' }}>
-        {tabs.map((tab) => (
+      <div
+        style={{
+          display: 'flex',
+          gap: variant === 'pills' ? spacing[1] : 0,
+          ...styles.container,
+          width: fullWidth ? '100%' : 'auto',
+        }}
+      >
+        {tabs.map(tab => (
           <button
             key={tab.id}
             role="tab"
@@ -148,9 +173,16 @@ export const Tabs: React.FC<TabsProps> = ({
             disabled={tab.disabled}
             onClick={() => !tab.disabled && onChange(tab.id)}
             style={{
-              ...styles.tab(activeTab === tab.id),
+              ...Object.fromEntries(
+                Object.entries(styles.tab(activeTab === tab.id)).filter(([k]) => !k.startsWith('&'))
+              ),
               border: 'none',
-              backgroundColor: variant === 'pills' ? (activeTab === tab.id ? colours.deepBlue : 'transparent') : 'transparent',
+              backgroundColor:
+                variant === 'pills'
+                  ? activeTab === tab.id
+                    ? colours.deepBlue
+                    : 'transparent'
+                  : 'transparent',
               fontFamily: typography.fontFamily.sans.join(', '),
               fontSize: typography.fontSize.sm,
               cursor: tab.disabled ? 'not-allowed' : 'pointer',
@@ -170,9 +202,10 @@ export const Tabs: React.FC<TabsProps> = ({
                 style={{
                   fontSize: typography.fontSize.xs,
                   fontWeight: 600,
-                  padding: `${spacing[0.5]} ${spacing[2]}`,
+                  padding: `${spacing[1]} ${spacing[2]}`,
                   borderRadius: borderRadius.full,
-                  backgroundColor: activeTab === tab.id ? 'rgba(255,255,255,0.2)' : 'rgba(16, 42, 114, 0.1)',
+                  backgroundColor:
+                    activeTab === tab.id ? 'rgba(255,255,255,0.2)' : 'rgba(16, 42, 114, 0.1)',
                   color: activeTab === tab.id ? colours.white : colours.darkNavy,
                 }}
               >
@@ -238,7 +271,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   const halfVisible = Math.floor(maxVisiblePages / 2);
 
   let start = Math.max(1, currentPage - halfVisible);
-  let end = Math.min(totalPages, start + maxVisiblePages - 1);
+  const end = Math.min(totalPages, start + maxVisiblePages - 1);
 
   if (end - start + 1 < maxVisiblePages) {
     start = Math.max(1, end - maxVisiblePages + 1);
@@ -259,7 +292,11 @@ export const Pagination: React.FC<PaginationProps> = ({
   }
 
   return (
-    <nav className={cn('pagination', className)} aria-label="Pagination" style={{ display: 'flex', alignItems: 'center', gap: spacing[1] }}>
+    <nav
+      className={cn('pagination', className)}
+      aria-label="Pagination"
+      style={{ display: 'flex', alignItems: 'center', gap: spacing[1] }}
+    >
       {showPrevNext && (
         <Button
           variant="outline"
@@ -268,7 +305,15 @@ export const Pagination: React.FC<PaginationProps> = ({
           disabled={currentPage === 1}
           aria-label="Previous page"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </Button>
@@ -276,7 +321,10 @@ export const Pagination: React.FC<PaginationProps> = ({
 
       {pages.map((page, index) =>
         page === 'ellipsis' ? (
-          <span key={`ellipsis-${index}`} style={{ padding: `${spacing[2]} ${spacing[3]}`, color: 'rgba(16, 42, 114, 0.4)' }}>
+          <span
+            key={`ellipsis-${index}`}
+            style={{ padding: `${spacing[2]} ${spacing[3]}`, color: 'rgba(16, 42, 114, 0.4)' }}
+          >
             …
           </span>
         ) : (
@@ -300,7 +348,15 @@ export const Pagination: React.FC<PaginationProps> = ({
           disabled={currentPage === totalPages}
           aria-label="Next page"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
             <path d="M9 18l6-6-6-6" />
           </svg>
         </Button>
@@ -329,10 +385,15 @@ export interface StepperProps {
   className?: string;
 }
 
-export const Stepper: React.FC<StepperProps> = ({ steps, orientation = 'horizontal', className }) => {
+export const Stepper: React.FC<StepperProps> = ({
+  steps,
+  orientation = 'horizontal',
+  className,
+}) => {
+  const flexDirection = orientation === 'vertical' ? 'column' : 'row';
   return (
     <div className={cn('stepper', className)} role="navigation" aria-label="Step progress">
-      <ol style={{ display: 'flex', flexDirection: orientation, listStyle: 'none', padding: 0, margin: 0 }}>
+      <ol style={{ display: 'flex', flexDirection, listStyle: 'none', padding: 0, margin: 0 }}>
         {steps.map((step, index) => {
           const isLast = index === steps.length - 1;
           const isCompleted = step.completed;
@@ -342,17 +403,26 @@ export const Stepper: React.FC<StepperProps> = ({ steps, orientation = 'horizont
           const stepColor = hasError
             ? colours.deepBlue
             : isCompleted || isCurrent
-            ? colours.deepBlue
-            : 'rgba(16, 42, 114, 0.2)';
+              ? colours.deepBlue
+              : 'rgba(16, 42, 114, 0.2)';
 
           const stepTextColor = hasError
             ? colours.deepBlue
             : isCompleted || isCurrent
-            ? colours.deepBlue
-            : 'rgba(16, 42, 114, 0.5)';
+              ? colours.deepBlue
+              : 'rgba(16, 42, 114, 0.5)';
 
           return (
-            <li key={step.id} style={{ display: 'flex', flexDirection: orientation === 'horizontal' ? 'column' : 'row', alignItems: 'center', flex: 1, position: 'relative' }}>
+            <li
+              key={step.id}
+              style={{
+                display: 'flex',
+                flexDirection: orientation === 'horizontal' ? 'column' : 'row',
+                alignItems: 'center',
+                flex: 1,
+                position: 'relative',
+              }}
+            >
               {/* Connecting line */}
               {!isLast && orientation === 'horizontal' && (
                 <div
@@ -398,27 +468,71 @@ export const Stepper: React.FC<StepperProps> = ({ steps, orientation = 'horizont
                 }}
               >
                 {isCompleted ? (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 ) : hasError ? (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <circle cx="12" cy="12" r="10" />
                     <line x1="12" y1="8" x2="12" y2="12" />
                     <line x1="12" y1="16" x2="12.01" y2="16" />
                   </svg>
                 ) : (
-                  <span style={{ fontSize: typography.fontSize.xs, fontWeight: 600, color: stepTextColor }}>{index + 1}</span>
+                  <span
+                    style={{
+                      fontSize: typography.fontSize.xs,
+                      fontWeight: 600,
+                      color: stepTextColor,
+                    }}
+                  >
+                    {index + 1}
+                  </span>
                 )}
               </div>
 
               {/* Step content */}
-              <div style={{ marginTop: orientation === 'horizontal' ? spacing[3] : 0, marginLeft: orientation === 'vertical' ? spacing[4] : 0, textAlign: orientation === 'horizontal' ? 'center' : 'left', flex: 1 }}>
-                <div style={{ fontFamily: typography.fontFamily.sans.join(', '), fontWeight: isCurrent ? 600 : 500, fontSize: typography.fontSize.sm, color: stepTextColor }}>
+              <div
+                style={{
+                  marginTop: orientation === 'horizontal' ? spacing[3] : 0,
+                  marginLeft: orientation === 'vertical' ? spacing[4] : 0,
+                  textAlign: orientation === 'horizontal' ? 'center' : 'left',
+                  flex: 1,
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: typography.fontFamily.sans.join(', '),
+                    fontWeight: isCurrent ? 600 : 500,
+                    fontSize: typography.fontSize.sm,
+                    color: stepTextColor,
+                  }}
+                >
                   {step.label}
                 </div>
                 {step.description && (
-                  <div style={{ fontSize: typography.fontSize.xs, color: 'rgba(16, 42, 114, 0.5)', marginTop: spacing[1] }}>
+                  <div
+                    style={{
+                      fontSize: typography.fontSize.xs,
+                      color: 'rgba(16, 42, 114, 0.5)',
+                      marginTop: spacing[1],
+                    }}
+                  >
                     {step.description}
                   </div>
                 )}
@@ -452,14 +566,23 @@ export interface DropdownProps {
   className?: string;
 }
 
-export const Dropdown: React.FC<DropdownProps> = ({ trigger, items, align = 'right', className }) => {
+export const Dropdown: React.FC<DropdownProps> = ({
+  trigger,
+  items,
+  align = 'right',
+  className,
+}) => {
   const [open, setOpen] = useState(false);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const menuRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (triggerRef.current?.contains(event.target as Node) || menuRef.current?.contains(event.target as Node)) return;
+      if (
+        triggerRef.current?.contains(event.target as Node) ||
+        menuRef.current?.contains(event.target as Node)
+      )
+        return;
       setOpen(false);
     };
 
@@ -468,7 +591,10 @@ export const Dropdown: React.FC<DropdownProps> = ({ trigger, items, align = 'rig
   }, []);
 
   return (
-    <div className={cn('dropdown', className)} style={{ position: 'relative', display: 'inline-block' }}>
+    <div
+      className={cn('dropdown', className)}
+      style={{ position: 'relative', display: 'inline-block' }}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -528,10 +654,11 @@ export const Dropdown: React.FC<DropdownProps> = ({ trigger, items, align = 'rig
                   opacity: item.disabled ? 0.5 : 1,
                   transition: `background-color ${motion.duration.fast} ${motion.easing.easeOut}`,
                 }}
-                onMouseOver={(e) => {
-                  if (!item.disabled) e.currentTarget.style.backgroundColor = 'rgba(16, 42, 114, 0.05)';
+                onMouseOver={e => {
+                  if (!item.disabled)
+                    e.currentTarget.style.backgroundColor = 'rgba(16, 42, 114, 0.05)';
                 }}
-                onMouseOut={(e) => {
+                onMouseOut={e => {
                   e.currentTarget.style.backgroundColor = 'transparent';
                 }}
               >

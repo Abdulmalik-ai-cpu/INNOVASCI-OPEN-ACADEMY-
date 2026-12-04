@@ -4,18 +4,23 @@
  */
 
 import type { Config } from 'tailwindcss';
-import { colours, typography, spacing, borderRadius, shadows, motion, breakpoints } from './src/tokens';
+import {
+  colours,
+  typography,
+  spacing,
+  borderRadius,
+  shadows,
+  motion,
+  breakpoints,
+} from './src/tokens';
 
 const config: Config = {
-  content: [
-    './src/**/*.{js,ts,jsx,tsx,mdx}',
-    '../../apps/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}', '../../apps/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       colors: {
         // Primary palette - the seven colours
-        'innovasci': {
+        innovasci: {
           purple: colours.purple,
           blue: colours.blue,
           'deep-blue': colours.deepBlue,
@@ -48,15 +53,16 @@ const config: Config = {
       },
       fontSize: {
         ...Object.fromEntries(
-          Object.entries(typography.fontSize).map(([key, value]) => [key, [value, { lineHeight: typography.lineHeight.normal }]])
+          Object.entries(typography.fontSize).map(([key, value]) => [
+            key,
+            [value, { lineHeight: typography.lineHeight.normal }],
+          ])
         ),
       },
       fontWeight: typography.fontWeight,
       lineHeight: typography.lineHeight,
       letterSpacing: typography.letterSpacing,
-      spacing: Object.fromEntries(
-        Object.entries(spacing).map(([key, value]) => [key, value])
-      ),
+      spacing: Object.fromEntries(Object.entries(spacing).map(([key, value]) => [key, value])),
       borderRadius: borderRadius,
       boxShadow: shadows,
       transitionDuration: motion.duration,
@@ -66,9 +72,7 @@ const config: Config = {
       },
       screens: breakpoints,
       maxWidth: {
-        ...Object.fromEntries(
-          Object.entries(breakpoints).map(([key, value]) => [key, value])
-        ),
+        ...Object.fromEntries(Object.entries(breakpoints).map(([key, value]) => [key, value])),
         container: '1400px',
       },
       zIndex: zIndex,

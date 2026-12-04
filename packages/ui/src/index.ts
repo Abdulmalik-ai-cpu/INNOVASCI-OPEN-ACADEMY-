@@ -1,7 +1,7 @@
 /**
  * InnovaSci Open Academy UI Package
  * Main entry point - exports all public API
- * 
+ *
  * @package @innovasci/ui
  * @version 0.0.0
  */
@@ -25,13 +25,13 @@ export type {
   PrimaryColour,
   StatusColour,
   TintPercentage,
-  
+
   // Typography types
   FontFamily,
   FontSize,
   FontWeight,
   LineHeight,
-  
+
   // Spacing types
   Spacing,
   BorderRadius,
@@ -43,5 +43,11 @@ export type {
   ContainerSize,
 } from './tokens';
 
-// Re-export React for convenience
-export { React } from 'react';
+// Re-export React types for convenience
+export type {
+  ReactNode,
+  ReactElement,
+  ComponentPropsWithoutRef,
+  ForwardRefExoticComponent,
+  RefAttributes,
+} from 'react';

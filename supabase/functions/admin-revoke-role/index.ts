@@ -21,10 +21,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const body: RevokeRoleRequest = await req.json();
 
     if (!body.assignment_id || !body.reason) {
-      return new Response(
-        JSON.stringify({ error: 'assignment_id and reason are required' }),
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ error: 'assignment_id and reason are required' }), {
+        status: 400,
+      });
     }
 
     const supabase = createClient(
@@ -43,10 +42,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return new Response(JSON.stringify({ error: error.message }), { status: 500 });
     }
 
-    return new Response(
-      JSON.stringify({ message: 'Role revoked successfully' }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ message: 'Role revoked successfully' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
   } catch (err) {
     console.error('Function error:', err);
     return new Response(JSON.stringify({ error: 'Internal error' }), { status: 500 });

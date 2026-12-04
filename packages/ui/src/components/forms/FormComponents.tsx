@@ -40,7 +40,11 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(
         {...props}
       >
         {children}
-        {required && <span style={{ color: colours.deepBlue, marginLeft: spacing[1] }} aria-hidden="true">*</span>}
+        {required && (
+          <span style={{ color: colours.deepBlue, marginLeft: spacing[1] }} aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
     );
   }
@@ -52,7 +56,7 @@ Label.displayName = 'Label';
 // INPUT
 // ============================================================
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: string;
   error?: string;
   hint?: string;
@@ -62,16 +66,42 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, hint, size = 'md', leftIcon, rightIcon, className, style, id: providedId, ...props }, ref) => {
+  (
+    {
+      label,
+      error,
+      hint,
+      size = 'md',
+      leftIcon,
+      rightIcon,
+      className,
+      style,
+      id: providedId,
+      ...props
+    },
+    ref
+  ) => {
     const generatedId = useId();
     const id = providedId || generatedId;
     const errorId = `${id}-error`;
     const hintId = `${id}-hint`;
 
     const sizeStyles: Record<string, React.CSSProperties> = {
-      sm: { padding: `${spacing[2]} ${spacing[3]}`, fontSize: typography.fontSize.sm, height: '36px' },
-      md: { padding: `${spacing[3]} ${spacing[4]}`, fontSize: typography.fontSize.base, height: '44px' },
-      lg: { padding: `${spacing[4]} ${spacing[5]}`, fontSize: typography.fontSize.lg, height: '52px' },
+      sm: {
+        padding: `${spacing[2]} ${spacing[3]}`,
+        fontSize: typography.fontSize.sm,
+        height: '36px',
+      },
+      md: {
+        padding: `${spacing[3]} ${spacing[4]}`,
+        fontSize: typography.fontSize.base,
+        height: '44px',
+      },
+      lg: {
+        padding: `${spacing[4]} ${spacing[5]}`,
+        fontSize: typography.fontSize.lg,
+        height: '52px',
+      },
     };
 
     const baseStyle: React.CSSProperties = {
@@ -95,10 +125,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div className={cn('form-field', className)}>
-        {label && <Label htmlFor={id} size={size}>{label}</Label>}
+        {label && (
+          <Label htmlFor={id} size={size}>
+            {label}
+          </Label>
+        )}
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
           {leftIcon && (
-            <span style={{ position: 'absolute', left: spacing[3], color: 'rgba(16, 42, 114, 0.5)', pointerEvents: 'none' }}>
+            <span
+              style={{
+                position: 'absolute',
+                left: spacing[3],
+                color: 'rgba(16, 42, 114, 0.5)',
+                pointerEvents: 'none',
+              }}
+            >
               {leftIcon}
             </span>
           )}
@@ -116,14 +157,40 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <span style={{ position: 'absolute', right: spacing[3], color: 'rgba(16, 42, 114, 0.5)', pointerEvents: 'none' }}>
+            <span
+              style={{
+                position: 'absolute',
+                right: spacing[3],
+                color: 'rgba(16, 42, 114, 0.5)',
+                pointerEvents: 'none',
+              }}
+            >
               {rightIcon}
             </span>
           )}
         </div>
         {error && (
-          <p id={errorId} className="form-error" style={{ fontSize: typography.fontSize.sm, color: colours.deepBlue, marginTop: spacing[1], display: 'flex', alignItems: 'center', gap: spacing[1] }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <p
+            id={errorId}
+            className="form-error"
+            style={{
+              fontSize: typography.fontSize.sm,
+              color: colours.deepBlue,
+              marginTop: spacing[1],
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing[1],
+            }}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -132,7 +199,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="form-hint" style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)', marginTop: spacing[1] }}>
+          <p
+            id={hintId}
+            className="form-hint"
+            style={{
+              fontSize: typography.fontSize.sm,
+              color: 'rgba(16, 42, 114, 0.6)',
+              marginTop: spacing[1],
+            }}
+          >
             {hint}
           </p>
         )}
@@ -156,7 +231,10 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ label, error, hint, size = 'md', rows = 4, className, style, id: providedId, ...props }, ref) => {
+  (
+    { label, error, hint, size = 'md', rows = 4, className, style, id: providedId, ...props },
+    ref
+  ) => {
     const generatedId = useId();
     const id = providedId || generatedId;
     const errorId = `${id}-error`;
@@ -186,7 +264,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     return (
       <div className={cn('form-field', className)}>
-        {label && <Label htmlFor={id} size={size}>{label}</Label>}
+        {label && (
+          <Label htmlFor={id} size={size}>
+            {label}
+          </Label>
+        )}
         <textarea
           ref={ref}
           id={id}
@@ -198,8 +280,27 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           {...props}
         />
         {error && (
-          <p id={errorId} className="form-error" style={{ fontSize: typography.fontSize.sm, color: colours.deepBlue, marginTop: spacing[1], display: 'flex', alignItems: 'center', gap: spacing[1] }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <p
+            id={errorId}
+            className="form-error"
+            style={{
+              fontSize: typography.fontSize.sm,
+              color: colours.deepBlue,
+              marginTop: spacing[1],
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing[1],
+            }}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -208,7 +309,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="form-hint" style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)', marginTop: spacing[1] }}>
+          <p
+            id={hintId}
+            className="form-hint"
+            style={{
+              fontSize: typography.fontSize.sm,
+              color: 'rgba(16, 42, 114, 0.6)',
+              marginTop: spacing[1],
+            }}
+          >
             {hint}
           </p>
         )}
@@ -229,7 +338,7 @@ export interface SelectOption {
   disabled?: boolean;
 }
 
-export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   label?: string;
   error?: string;
   hint?: string;
@@ -239,16 +348,42 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, error, hint, size = 'md', options, placeholder, className, style, id: providedId, ...props }, ref) => {
+  (
+    {
+      label,
+      error,
+      hint,
+      size = 'md',
+      options,
+      placeholder,
+      className,
+      style,
+      id: providedId,
+      ...props
+    },
+    ref
+  ) => {
     const generatedId = useId();
     const id = providedId || generatedId;
     const errorId = `${id}-error`;
     const hintId = `${id}-hint`;
 
     const sizeStyles: Record<string, React.CSSProperties> = {
-      sm: { padding: `${spacing[2]} ${spacing[3]}`, fontSize: typography.fontSize.sm, height: '36px' },
-      md: { padding: `${spacing[3]} ${spacing[4]}`, fontSize: typography.fontSize.base, height: '44px' },
-      lg: { padding: `${spacing[4]} ${spacing[5]}`, fontSize: typography.fontSize.lg, height: '52px' },
+      sm: {
+        padding: `${spacing[2]} ${spacing[3]}`,
+        fontSize: typography.fontSize.sm,
+        height: '36px',
+      },
+      md: {
+        padding: `${spacing[3]} ${spacing[4]}`,
+        fontSize: typography.fontSize.base,
+        height: '44px',
+      },
+      lg: {
+        padding: `${spacing[4]} ${spacing[5]}`,
+        fontSize: typography.fontSize.lg,
+        height: '52px',
+      },
     };
 
     const baseStyle: React.CSSProperties = {
@@ -271,7 +406,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
     return (
       <div className={cn('form-field', className)}>
-        {label && <Label htmlFor={id} size={size}>{label}</Label>}
+        {label && (
+          <Label htmlFor={id} size={size}>
+            {label}
+          </Label>
+        )}
         <select
           ref={ref}
           id={id}
@@ -281,16 +420,39 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           aria-describedby={error ? errorId : hint ? hintId : undefined}
           {...props}
         >
-          {placeholder && <option value="" disabled>{placeholder}</option>}
-          {options.map((option) => (
+          {placeholder && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
+          {options.map(option => (
             <option key={option.value} value={option.value} disabled={option.disabled}>
               {option.label}
             </option>
           ))}
         </select>
         {error && (
-          <p id={errorId} className="form-error" style={{ fontSize: typography.fontSize.sm, color: colours.deepBlue, marginTop: spacing[1], display: 'flex', alignItems: 'center', gap: spacing[1] }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <p
+            id={errorId}
+            className="form-error"
+            style={{
+              fontSize: typography.fontSize.sm,
+              color: colours.deepBlue,
+              marginTop: spacing[1],
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing[1],
+            }}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -299,7 +461,15 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="form-hint" style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)', marginTop: spacing[1] }}>
+          <p
+            id={hintId}
+            className="form-hint"
+            style={{
+              fontSize: typography.fontSize.sm,
+              color: 'rgba(16, 42, 114, 0.6)',
+              marginTop: spacing[1],
+            }}
+          >
             {hint}
           </p>
         )}
@@ -314,7 +484,10 @@ Select.displayName = 'Select';
 // CHECKBOX
 // ============================================================
 
-export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface CheckboxProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  'type' | 'size'
+> {
   label?: string;
   description?: string;
   size?: 'sm' | 'md' | 'lg';
@@ -322,7 +495,19 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ label, description, size = 'md', indeterminate = false, className, style, id: providedId, ...props }, ref) => {
+  (
+    {
+      label,
+      description,
+      size = 'md',
+      indeterminate = false,
+      className,
+      style,
+      id: providedId,
+      ...props
+    },
+    ref
+  ) => {
     const generatedId = useId();
     const id = providedId || generatedId;
 
@@ -330,19 +515,39 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const boxSize = sizeMap[size];
 
     const checkIcon = (
-      <svg width={boxSize * 0.6} height={boxSize * 0.6} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width={boxSize * 0.6}
+        height={boxSize * 0.6}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="white"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <polyline points="20 6 9 17 4 12" />
       </svg>
     );
 
     const indeterminateIcon = (
-      <svg width={boxSize * 0.6} height={boxSize * 0.6} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round">
+      <svg
+        width={boxSize * 0.6}
+        height={boxSize * 0.6}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="white"
+        strokeWidth="3"
+        strokeLinecap="round"
+      >
         <line x1="5" y1="12" x2="19" y2="12" />
       </svg>
     );
 
     return (
-      <div className={cn('form-field form-checkbox', className)} style={{ display: 'flex', alignItems: 'flex-start', gap: spacing[3], ...style }}>
+      <div
+        className={cn('form-field form-checkbox', className)}
+        style={{ display: 'flex', alignItems: 'flex-start', gap: spacing[3], ...style }}
+      >
         <div style={{ position: 'relative', flexShrink: 0 }}>
           <input
             ref={ref}
@@ -373,12 +578,22 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         </div>
         <div style={{ flex: 1, paddingTop: spacing[1] }}>
           {label && (
-            <Label htmlFor={id} style={{ cursor: props.disabled ? 'not-allowed' : 'pointer', marginBottom: 0 }}>
+            <Label
+              htmlFor={id}
+              style={{ cursor: props.disabled ? 'not-allowed' : 'pointer', marginBottom: 0 }}
+            >
               {label}
             </Label>
           )}
           {description && (
-            <p id={`${id}-desc`} style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)', marginTop: spacing[1] }}>
+            <p
+              id={`${id}-desc`}
+              style={{
+                fontSize: typography.fontSize.sm,
+                color: 'rgba(16, 42, 114, 0.6)',
+                marginTop: spacing[1],
+              }}
+            >
               {description}
             </p>
           )}
@@ -401,7 +616,10 @@ export interface RadioOption {
   disabled?: boolean;
 }
 
-export interface RadioGroupProps extends React.FieldsetHTMLAttributes<HTMLFieldSetElement> {
+export interface RadioGroupProps extends Omit<
+  React.FieldsetHTMLAttributes<HTMLFieldSetElement>,
+  'onChange'
+> {
   label?: string;
   error?: string;
   options: RadioOption[];
@@ -412,22 +630,74 @@ export interface RadioGroupProps extends React.FieldsetHTMLAttributes<HTMLFieldS
 }
 
 export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
-  ({ label, error, options, value, onChange, size = 'md', orientation = 'vertical', className, style, id: providedId, ...props }, ref) => {
+  (
+    {
+      label,
+      error,
+      options,
+      value,
+      onChange,
+      size = 'md',
+      orientation = 'vertical',
+      className,
+      style,
+      id: providedId,
+      ...props
+    },
+    ref
+  ) => {
     const generatedId = useId();
     const groupId = providedId || generatedId;
     const errorId = `${groupId}-error`;
 
     const sizeMap = { sm: 16, md: 20, lg: 24 };
     const boxSize = sizeMap[size];
+    const flexDirection = orientation === 'vertical' ? 'column' : 'row';
 
-    const dotIcon = <svg width={boxSize * 0.5} height={boxSize * 0.5} viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r={boxSize * 0.2} /></svg>;
+    const dotIcon = (
+      <svg width={boxSize * 0.5} height={boxSize * 0.5} viewBox="0 0 24 24" fill="white">
+        <circle cx="12" cy="12" r={boxSize * 0.2} />
+      </svg>
+    );
 
     return (
-      <fieldset ref={ref} className={cn('form-radiogroup', className)} style={{ border: 'none', padding: 0, margin: 0, ...style }} {...props}>
-        {label && <legend style={{ fontFamily: typography.fontFamily.sans.join(', '), fontWeight: typography.fontWeight.medium, fontSize: typography.fontSize.base, color: colours.darkNavy, marginBottom: spacing[3] }}>{label}</legend>}
-        <div style={{ display: 'flex', flexDirection: orientation, gap: orientation === 'vertical' ? spacing[3] : spacing[6] }}>
-          {options.map((option) => (
-            <label key={option.value} style={{ display: 'flex', alignItems: 'flex-start', gap: spacing[3], cursor: option.disabled ? 'not-allowed' : 'pointer', opacity: option.disabled ? 0.5 : 1 }}>
+      <fieldset
+        ref={ref}
+        className={cn('form-radiogroup', className)}
+        style={{ border: 'none', padding: 0, margin: 0, ...style }}
+        {...props}
+      >
+        {label && (
+          <legend
+            style={{
+              fontFamily: typography.fontFamily.sans.join(', '),
+              fontWeight: typography.fontWeight.medium,
+              fontSize: typography.fontSize.base,
+              color: colours.darkNavy,
+              marginBottom: spacing[3],
+            }}
+          >
+            {label}
+          </legend>
+        )}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection,
+            gap: orientation === 'vertical' ? spacing[3] : spacing[6],
+          }}
+        >
+          {options.map(option => (
+            <label
+              key={option.value}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: spacing[3],
+                cursor: option.disabled ? 'not-allowed' : 'pointer',
+                opacity: option.disabled ? 0.5 : 1,
+              }}
+            >
               <div style={{ position: 'relative', flexShrink: 0 }}>
                 <input
                   type="radio"
@@ -437,7 +707,9 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
                   onChange={() => onChange?.(option.value)}
                   disabled={option.disabled}
                   className="sr-only"
-                  aria-describedby={option.description ? `${groupId}-${option.value}-desc` : undefined}
+                  aria-describedby={
+                    option.description ? `${groupId}-${option.value}-desc` : undefined
+                  }
                 />
                 <div
                   style={{
@@ -454,14 +726,36 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
                   aria-hidden="true"
                 >
                   {value === option.value ? (
-                    <div style={{ width: boxSize * 0.5, height: boxSize * 0.5, borderRadius: '50%', backgroundColor: colours.deepBlue }} />
+                    <div
+                      style={{
+                        width: boxSize * 0.5,
+                        height: boxSize * 0.5,
+                        borderRadius: '50%',
+                        backgroundColor: colours.deepBlue,
+                      }}
+                    />
                   ) : null}
                 </div>
               </div>
               <div>
-                <span style={{ fontFamily: typography.fontFamily.sans.join(', '), fontSize: typography.fontSize.base, color: colours.darkNavy }}>{option.label}</span>
+                <span
+                  style={{
+                    fontFamily: typography.fontFamily.sans.join(', '),
+                    fontSize: typography.fontSize.base,
+                    color: colours.darkNavy,
+                  }}
+                >
+                  {option.label}
+                </span>
                 {option.description && (
-                  <p id={`${groupId}-${option.value}-desc`} style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)', marginTop: spacing[1] }}>
+                  <p
+                    id={`${groupId}-${option.value}-desc`}
+                    style={{
+                      fontSize: typography.fontSize.sm,
+                      color: 'rgba(16, 42, 114, 0.6)',
+                      marginTop: spacing[1],
+                    }}
+                  >
                     {option.description}
                   </p>
                 )}
@@ -470,8 +764,27 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
           ))}
         </div>
         {error && (
-          <p id={errorId} className="form-error" style={{ fontSize: typography.fontSize.sm, color: colours.deepBlue, marginTop: spacing[2], display: 'flex', alignItems: 'center', gap: spacing[1] }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <p
+            id={errorId}
+            className="form-error"
+            style={{
+              fontSize: typography.fontSize.sm,
+              color: colours.deepBlue,
+              marginTop: spacing[2],
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing[1],
+            }}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -490,7 +803,10 @@ RadioGroup.displayName = 'RadioGroup';
 // SWITCH
 // ============================================================
 
-export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface SwitchProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  'type' | 'size'
+> {
   label?: string;
   description?: string;
   size?: 'sm' | 'md' | 'lg';
@@ -509,7 +825,10 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     const { width, height, thumb } = sizeMap[size];
 
     return (
-      <div className={cn('form-field form-switch', className)} style={{ display: 'flex', alignItems: 'center', gap: spacing[3], ...style }}>
+      <div
+        className={cn('form-field form-switch', className)}
+        style={{ display: 'flex', alignItems: 'center', gap: spacing[3], ...style }}
+      >
         <div style={{ position: 'relative', flexShrink: 0 }}>
           <input
             ref={ref}
@@ -549,8 +868,26 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
           </div>
         </div>
         <div>
-          {label && <Label htmlFor={id} style={{ cursor: props.disabled ? 'not-allowed' : 'pointer', marginBottom: 0 }}>{label}</Label>}
-          {description && <p id={`${id}-desc`} style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)', marginTop: spacing[1] }}>{description}</p>}
+          {label && (
+            <Label
+              htmlFor={id}
+              style={{ cursor: props.disabled ? 'not-allowed' : 'pointer', marginBottom: 0 }}
+            >
+              {label}
+            </Label>
+          )}
+          {description && (
+            <p
+              id={`${id}-desc`}
+              style={{
+                fontSize: typography.fontSize.sm,
+                color: 'rgba(16, 42, 114, 0.6)',
+                marginTop: spacing[1],
+              }}
+            >
+              {description}
+            </p>
+          )}
         </div>
       </div>
     );

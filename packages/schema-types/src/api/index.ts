@@ -1,7 +1,7 @@
 /**
  * InnovaSci Open Academy API Types
  * Request/Response types for API endpoints
- * 
+ *
  * @package @innovasci/schema-types
  * @version 0.0.0
  */

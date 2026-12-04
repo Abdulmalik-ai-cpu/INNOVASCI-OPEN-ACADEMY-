@@ -15,16 +15,16 @@ export const typography = {
 
   // Font sizes (rem-based, responsive)
   fontSize: {
-    xs: '0.75rem',     // 12px
-    sm: '0.875rem',    // 14px
-    base: '1rem',      // 16px
-    lg: '1.125rem',    // 18px
-    xl: '1.25rem',     // 20px
-    '2xl': '1.5rem',   // 24px
+    xs: '0.75rem', // 12px
+    sm: '0.875rem', // 14px
+    base: '1rem', // 16px
+    lg: '1.125rem', // 18px
+    xl: '1.25rem', // 20px
+    '2xl': '1.5rem', // 24px
     '3xl': '1.875rem', // 30px
-    '4xl': '2.25rem',  // 36px
-    '5xl': '3rem',     // 48px
-    '6xl': '3.75rem',  // 60px
+    '4xl': '2.25rem', // 36px
+    '5xl': '3rem', // 48px
+    '6xl': '3.75rem', // 60px
   },
 
   // Font weights
@@ -54,9 +54,27 @@ export const typography = {
   styles: {
     // Display styles (Inter Display)
     display: {
-      '1': { fontFamily: 'display', fontSize: '5xl', fontWeight: 'bold', lineHeight: 'tight', letterSpacing: 'tight' },
-      '2': { fontFamily: 'display', fontSize: '4xl', fontWeight: 'bold', lineHeight: 'tight', letterSpacing: 'tight' },
-      '3': { fontFamily: 'display', fontSize: '3xl', fontWeight: 'bold', lineHeight: 'snug', letterSpacing: 'tight' },
+      '1': {
+        fontFamily: 'display',
+        fontSize: '5xl',
+        fontWeight: 'bold',
+        lineHeight: 'tight',
+        letterSpacing: 'tight',
+      },
+      '2': {
+        fontFamily: 'display',
+        fontSize: '4xl',
+        fontWeight: 'bold',
+        lineHeight: 'tight',
+        letterSpacing: 'tight',
+      },
+      '3': {
+        fontFamily: 'display',
+        fontSize: '3xl',
+        fontWeight: 'bold',
+        lineHeight: 'snug',
+        letterSpacing: 'tight',
+      },
     },
 
     // Heading styles (Inter Display)
@@ -87,9 +105,21 @@ export const typography = {
     // UI styles
     ui: {
       label: { fontFamily: 'sans', fontSize: 'sm', fontWeight: 'medium', lineHeight: 'normal' },
-      button: { fontFamily: 'sans', fontSize: 'base', fontWeight: 'semibold', lineHeight: 'normal' },
+      button: {
+        fontFamily: 'sans',
+        fontSize: 'base',
+        fontWeight: 'semibold',
+        lineHeight: 'normal',
+      },
       caption: { fontFamily: 'sans', fontSize: 'xs', fontWeight: 'normal', lineHeight: 'normal' },
-      overline: { fontFamily: 'sans', fontSize: 'xs', fontWeight: 'semibold', lineHeight: 'normal', letterSpacing: 'wide', textTransform: 'uppercase' },
+      overline: {
+        fontFamily: 'sans',
+        fontSize: 'xs',
+        fontWeight: 'semibold',
+        lineHeight: 'normal',
+        letterSpacing: 'wide',
+        textTransform: 'uppercase',
+      },
     },
   },
 } as const;

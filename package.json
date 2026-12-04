@@ -26,18 +26,25 @@
     "db:seed": "pnpm --filter=@innovasci/db seed",
     "bootstrap:first-admin": "pnpm --filter=@innovasci/scripts-bootstrap-first-admin start",
     "typecheck": "pnpm -r typecheck",
-    "format": "prettier --write \"**/*.{ts,tsx,json,md,sql}\"",
-    "check:format": "prettier --check \"**/*.{ts,tsx,json,md,sql}\""
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
+    "check:format": "prettier --check \"**/*.{ts,tsx,json,md}\""
   },
   "devDependencies": {
+    "@eslint/js": "^9.9.0",
+    "@next/eslint-plugin-next": "^15.0.0",
     "@types/node": "^20.10.0",
     "concurrently": "^8.2.2",
+    "eslint": "^9.9.0",
+    "eslint-config-prettier": "^10.0.0",
     "prettier": "^3.1.0",
+    "prettier-plugin-sql": "^0.20.0",
     "supabase": "^1.140.0",
-    "typescript": "^5.3.0"
+    "typescript": "^5.3.0",
+    "typescript-eslint": "^8.0.0"
   },
   "engines": {
     "node": ">=20.0.0"
   },
-  "packageManager": "pnpm@9.1.0"
+  "packageManager": "pnpm@9.1.0",
+  "type": "module"
 }

@@ -14,7 +14,7 @@ interface CreateStaffRequest {
   org_unit_type?: string;
   org_unit_id?: string;
   scope_start_date?: string; // ISO date
-  scope_end_date?: string;   // ISO date
+  scope_end_date?: string; // ISO date
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -37,10 +37,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     // Validate role_type is valid enum
     const validRoles = [
-      'AcademicDirector', 'ProgrammeLead', 'Instructor', 'MentorTA', 'AssociateModerator',
-      'AdmissionOfficer', 'ExaminationOfficer', 'Registrar', 'FinanceOfficer',
-      'CurriculumQualityLead', 'CareerServicesOfficer', 'AlumniCommsOfficer',
-      'Support', 'SuperAdmin', 'SystemAdmin', 'DataProtectionOfficer'
+      'AcademicDirector',
+      'ProgrammeLead',
+      'Instructor',
+      'MentorTA',
+      'AssociateModerator',
+      'AdmissionOfficer',
+      'ExaminationOfficer',
+      'Registrar',
+      'FinanceOfficer',
+      'CurriculumQualityLead',
+      'CareerServicesOfficer',
+      'AlumniCommsOfficer',
+      'Support',
+      'SuperAdmin',
+      'SystemAdmin',
+      'DataProtectionOfficer',
     ];
     if (!validRoles.includes(body.role_type)) {
       return new Response(JSON.stringify({ error: 'Invalid role_type' }), { status: 400 });
@@ -49,10 +61,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // Platform roles must not have scope
     if (['SuperAdmin', 'SystemAdmin'].includes(body.role_type)) {
       if (body.org_unit_type || body.org_unit_id) {
-        return new Response(
-          JSON.stringify({ error: 'Platform roles cannot have scope' }),
-          { status: 400 }
-        );
+        return new Response(JSON.stringify({ error: 'Platform roles cannot have scope' }), {
+          status: 400,
+        });
       }
     } else {
       // Non-platform roles must have scope
@@ -68,7 +79,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (['Instructor', 'MentorTA', 'AssociateModerator'].includes(body.role_type)) {
       if (!body.scope_start_date || !body.scope_end_date) {
         return new Response(
-          JSON.stringify({ error: 'Instructor, MentorTA, and AssociateModerator require scope_start_date and scope_end_date' }),
+          JSON.stringify({
+            error:
+              'Instructor, MentorTA, and AssociateModerator require scope_start_date and scope_end_date',
+          }),
           { status: 400 }
         );
       }

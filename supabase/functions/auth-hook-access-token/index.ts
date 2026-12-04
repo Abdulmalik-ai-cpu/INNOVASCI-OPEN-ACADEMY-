@@ -38,7 +38,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       .eq('user_id', user_id)
       .single();
 
-    if (error && error.code !== 'PGRST116') { // PGRST116 = no rows
+    if (error && error.code !== 'PGRST116') {
+      // PGRST116 = no rows
       console.error('Error fetching staff account:', error);
       return new Response(JSON.stringify({ error: 'Internal error' }), { status: 500 });
     }
