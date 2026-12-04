@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@innovasci/ui": ["packages/ui/src"],
+      "@innovasci/auth": ["packages/auth/src"],
+      "@innovasci/schema-types": ["packages/schema-types/src"],
+      "@innovasci/config": ["packages/config/src"],
+      "@innovasci/adapters": ["packages/adapters/src"],
+      "@innovasci/testing": ["packages/testing/src"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "build", ".next", ".turbo"]
+}

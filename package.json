@@ -1,0 +1,43 @@
+{
+  "name": "innovasci-open-academy",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"pnpm:dev:*\"",
+    "dev:www": "pnpm --filter=@innovasci/www dev",
+    "dev:apply": "pnpm --filter=@innovasci/apply dev",
+    "dev:learn": "pnpm --filter=@innovasci/learn dev",
+    "dev:staff": "pnpm --filter=@innovasci/staff dev",
+    "dev:verify": "pnpm --filter=@innovasci/verify dev",
+    "build": "pnpm -r build",
+    "build:ui": "pnpm --filter=@innovasci/ui build",
+    "build:auth": "pnpm --filter=@innovasci/auth build",
+    "build:schema-types": "pnpm --filter=@innovasci/schema-types build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:db": "pnpm --filter=@innovasci/db test",
+    "db:migrate": "supabase db push",
+    "db:reset": "supabase db reset",
+    "db:seed": "pnpm --filter=@innovasci/db seed",
+    "bootstrap:first-admin": "pnpm --filter=@innovasci/scripts-bootstrap-first-admin start",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,sql}\"",
+    "check:format": "prettier --check \"**/*.{ts,tsx,json,md,sql}\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "concurrently": "^8.2.2",
+    "prettier": "^3.1.0",
+    "supabase": "^1.140.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@9.1.0"
+}
