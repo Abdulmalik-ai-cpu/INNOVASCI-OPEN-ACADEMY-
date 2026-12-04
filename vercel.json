@@ -1,0 +1,47 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "www": {
+      "root": "apps/www",
+      "framework": "nextjs"
+    },
+    "apply": {
+      "root": "apps/apply",
+      "framework": "nextjs"
+    },
+    "learn": {
+      "root": "apps/learn",
+      "framework": "nextjs"
+    },
+    "staff": {
+      "root": "apps/staff",
+      "framework": "nextjs"
+    },
+    "verify": {
+      "root": "apps/verify",
+      "framework": "nextjs"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/apply/(.*)",
+      "destination": { "service": "apply" }
+    },
+    {
+      "source": "/learn/(.*)",
+      "destination": { "service": "learn" }
+    },
+    {
+      "source": "/staff/(.*)",
+      "destination": { "service": "staff" }
+    },
+    {
+      "source": "/verify/(.*)",
+      "destination": { "service": "verify" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "www" }
+    }
+  ]
+}

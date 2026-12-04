@@ -5,6 +5,8 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['@innovasci/ui'],
   },
+  basePath: '/learn',
+  assetPrefix: '/learn/',
   images: {
     domains: ['localhost', 'innovasciopenacademy.com.ng'],
     remotePatterns: [
