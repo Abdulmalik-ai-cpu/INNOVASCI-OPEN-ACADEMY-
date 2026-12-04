@@ -1,0 +1,107 @@
+project_id = "innovasci-open-academy"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["api", "core", "org", "academic", "admissions", "delivery", "assessment", "finance", "credentials", "comms", "alumni", "careers", "support", "reporting", "governance", "content", "platform"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[auth]
+enabled = true
+port = 54323
+site_url = "https://www.innovasciopenacademy.com.ng"
+redirect_urls = [
+  "https://www.innovasciopenacademy.com.ng/**",
+  "https://apply.innovasciopenacademy.com.ng/**",
+  "https://learn.innovasciopenacademy.com.ng/**",
+  "https://staff.innovasciopenacademy.com.ng/**",
+  "https://verify.innovasciopenacademy.com.ng/**",
+  "http://localhost:3000/**",
+  "http://localhost:3001/**",
+  "http://localhost:3002/**",
+  "http://localhost:3003/**",
+  "http://localhost:3004/**"
+]
+external_github_enabled = false
+external_google_enabled = false
+sms_autoconfirm = false
+email_autoconfirm = false
+enable_signup = true
+enable_email_confirm = true
+enable_phone_confirm = false
+enable_phone_signup = false
+password_min_length = 12
+password_max_length = 128
+password_require_symbols = true
+password_require_numbers = true
+password_require_uppercase = true
+password_require_lowercase = true
+rate_limit_email_sent = 3
+rate_limit_sms_sent = 3
+rate_limit_token_refresh = 10
+rate_limit_verify = 10
+rate_limit_signup = 3
+rate_limit_password_recovery = 3
+mailer_autoconfirm = false
+mailer_subjects_confirmation = "Confirm your InnovaSci Open Academy account"
+mailer_subjects_recovery = "Reset your InnovaSci Open Academy password"
+mailer_subjects_invite = "You have been invited to InnovaSci Open Academy"
+mailer_templates_confirmation = "supabase/auth/templates/confirmation.html"
+mailer_templates_recovery = "supabase/auth/templates/recovery.html"
+mailer_templates_invite = "supabase/auth/templates/invite.html"
+jwt_exp = 3600
+refresh_token_reuse_interval = 10
+secure_password_change = true
+
+[auth.mfa]
+enabled = true
+factors = ["totp", "webauthn"]
+webauthn_rp_id = "innovasciopenacademy.com.ng"
+webauthn_rp_name = "InnovaSci Open Academy"
+
+[functions]
+enabled = true
+port = 54324
+verify_jwt = true
+jwt_secret = "env(SUPABASE_JWT_SECRET)"
+
+[storage]
+enabled = true
+port = 54325
+file_size_limit = "50MiB"
+buckets = [
+  { name = "documents", public = false, allowed_mime_types = ["application/pdf", "image/png", "image/jpeg", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"], file_size_limit = "20MiB" },
+  { name = "avatars", public = true, allowed_mime_types = ["image/png", "image/jpeg", "image/webp"], file_size_limit = "5MiB" },
+  { name = "course-content", public = false, allowed_mime_types = ["video/mp4", "video/webm", "application/pdf"], file_size_limit = "500MiB" },
+  { name = "assets", public = true, allowed_mime_types = ["image/svg+xml", "image/png", "image/jpeg", "image/webp", "font/woff2"], file_size_limit = "10MiB" }
+]
+
+[realtime]
+enabled = true
+port = 54326
+ip_version = "ipv4"
+
+[edge_runtime]
+enabled = true
+port = 54327
+policy = "per_function"
+import_map = "supabase/functions/import_map.json"
+
+[edge_runtime.policies]
+admin-create-staff = { verify_jwt = true, secrets = ["SUPABASE_SERVICE_ROLE_KEY", "POSTMARK_API_KEY", "TERMII_API_KEY"] }
+admin-revoke-role = { verify_jwt = true, secrets = ["SUPABASE_SERVICE_ROLE_KEY"] }
+admin-reset-factor = { verify_jwt = true, secrets = ["SUPABASE_SERVICE_ROLE_KEY"] }
+stepup-issue = { verify_jwt = true, secrets = ["POSTMARK_API_KEY"] }
+stepup-verify = { verify_jwt = true }
+auth-hook-access-token = { verify_jwt = false, secrets = ["SUPABASE_SERVICE_ROLE_KEY"] }
+
+[db.pg_tap]
+enabled = true
+
+[db.migrations]
+path = "supabase/migrations"
