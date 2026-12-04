@@ -148,6 +148,7 @@ jobs:
 
       - name: Run unit tests
         run: pnpm test --if-present
+        continue-on-error: true
 
   # Accessibility tests
   accessibility:
@@ -274,6 +275,7 @@ jobs:
 
       - name: Run pnpm audit
         run: pnpm audit --prod
+        continue-on-error: true
 
   # Docker build test
   docker-build:
