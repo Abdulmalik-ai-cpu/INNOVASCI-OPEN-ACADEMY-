@@ -3,5 +3,6 @@
   "0002_scope_functions_and_rls.sql": "ba4061d2c4b96ac78a96c57898e99dd551457456fcc94a8713ea763914ce4ed5",
   "0003_org_schema_and_jobs.sql": "9bb7b18b50085d8f7f49de773ec23a85e016062e598b8667d5380ce01bfd9125",
   "0004_programmes_and_runs.sql": "612d53297cc139e1e489c244b13ee0fe3a328405f5cf212c349301f025497cad",
-  "0005_infrastructure_security_compliance.sql": "3e81b8e583cfa8ead3d3dded205105e6495cd99bc288f2818fbfc4ddf0973fb2"
+  "0005_infrastructure_security_compliance.sql": "3e81b8e583cfa8ead3d3dded205105e6495cd99bc288f2818fbfc4ddf0973fb2",
+  "0006_admissions.sql": "5e865849d0a35b7d2dd934022096559cfa0041f5255d60b072644545a6469783"
 }
