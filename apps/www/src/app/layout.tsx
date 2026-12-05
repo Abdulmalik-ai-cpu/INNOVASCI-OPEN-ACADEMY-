@@ -8,6 +8,7 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
   weight: ['400', '500', '600', '700'],
+  preload: false,
 });
 
 const lora = Lora({
@@ -15,6 +16,8 @@ const lora = Lora({
   variable: '--font-lora',
   display: 'swap',
   weight: ['400', '500', '600', '700'],
+  preload: false,
+  fallback: ['Georgia', 'serif'],
 });
 
 export const metadata: Metadata = {
