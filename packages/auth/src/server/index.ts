@@ -100,7 +100,7 @@ export async function getServerUser(): Promise<User | null> {
 export async function getServerProfile(userId: string): Promise<Profile | null> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
-    .from('core.profiles')
+    .from('api.my_profile')
     .select('*')
     .eq('user_id', userId)
     .single();
@@ -112,7 +112,7 @@ export async function getServerProfile(userId: string): Promise<Profile | null> 
 export async function getServerRoleAssignments(userId: string): Promise<RoleAssignment[]> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
-    .from('core.role_assignments')
+    .from('api.my_role_assignments')
     .select('*')
     .eq('user_id', userId)
     .eq('status', 'active')
@@ -126,7 +126,7 @@ export async function getServerRoleAssignments(userId: string): Promise<RoleAssi
 export async function getServerStaffAccount(userId: string): Promise<StaffAccount | null> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
-    .from('core.staff_accounts')
+    .from('api.my_staff_account')
     .select('*')
     .eq('user_id', userId)
     .single();

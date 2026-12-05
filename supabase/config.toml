@@ -3,13 +3,17 @@ project_id = "innovasci-open-academy"
 [api]
 enabled = true
 port = 54321
-schemas = ["api", "core", "org", "academic", "admissions", "delivery", "assessment", "finance", "credentials", "comms", "alumni", "careers", "support", "reporting", "governance", "content", "platform"]
+schemas = ["api"]
 max_rows = 1000
 
 [db]
 port = 54322
 shadow_port = 54320
 major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/seed.sql", "./seed/0002_catalogue.sql"]
 
 [auth]
 enabled = true

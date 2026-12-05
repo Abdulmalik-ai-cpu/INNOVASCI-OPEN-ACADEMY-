@@ -46,9 +46,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (userId: string) => {
       try {
         const [profileRes, rolesRes, staffRes] = await Promise.all([
-          supabase.from('core.profiles').select('*').eq('user_id', userId).single(),
+          supabase.from('api.my_profile').select('*').eq('user_id', userId).single(),
           supabase
-            .from('core.role_assignments')
+            .from('api.my_role_assignments')
             .select('*')
             .eq('user_id', userId)
             .eq('status', 'active')
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .or(
               'scope_end_date.is.null,scope_end_date.gte.' + new Date().toISOString().split('T')[0]
             ),
-          supabase.from('core.staff_accounts').select('*').eq('user_id', userId).single(),
+          supabase.from('api.my_staff_account').select('*').eq('user_id', userId).single(),
         ]);
 
         setState(prev => ({

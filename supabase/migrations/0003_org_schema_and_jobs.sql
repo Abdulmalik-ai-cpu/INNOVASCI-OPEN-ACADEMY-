@@ -52,6 +52,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
+  -- approved: rebuild the derived closure table from org.units
   -- Clear existing closure
   TRUNCATE org.unit_closure;
 
