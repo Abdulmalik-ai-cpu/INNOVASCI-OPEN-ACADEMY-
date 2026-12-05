@@ -2,6 +2,48 @@
 -- Only synthetic people - no real personal data
 -- Run after migrations: supabase db seed
 -- ============================================================
+-- SYNTHETIC FOUNDER
+-- platform.settings.set_by references auth.users, so the seeding identity must
+-- exist before the settings rows below.
+-- ============================================================
+INSERT INTO
+  auth.users (
+    id,
+    instance_id,
+    aud,
+    role,
+    email,
+    email_confirmed_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    created_at,
+    updated_at
+  )
+VALUES
+  (
+    '00000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated',
+    'authenticated',
+    'founder@seed.innovasci.test',
+    NOW (),
+    '{"provider": "email", "providers": ["email"]}',
+    '{"legal_name": "Seed Founder", "is_staff": true}',
+    NOW (),
+    NOW ()
+  );
+
+-- Audit triggers read auth.uid(); seed as the synthetic founder so the
+-- core.audit_log.actor_user_id NOT NULL constraint is satisfied.
+SELECT
+  set_config (
+    'request.jwt.claim.sub',
+    '00000000-0000-0000-0000-000000000001',
+    FALSE
+  ),
+  set_config ('request.jwt.claim.role', 'authenticated', FALSE);
+
+-- ============================================================
 -- ORG UNITS (Academy structure)
 -- ============================================================
 -- Academy

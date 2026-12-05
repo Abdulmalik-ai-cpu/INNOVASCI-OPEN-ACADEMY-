@@ -119,9 +119,9 @@ BEGIN
          EXISTS (
            SELECT 1
            FROM org.unit_closure uc
-           WHERE uc.ancestor_type = ra.org_unit_type
+           WHERE uc.ancestor_type::text = ra.org_unit_type::text
              AND uc.ancestor_id = ra.org_unit_id
-             AND uc.descendant_type = p_unit_type
+             AND uc.descendant_type::text = p_unit_type::text
              AND uc.descendant_id = p_unit_id
          ))
       )
@@ -175,9 +175,9 @@ BEGIN
         EXISTS (
           SELECT 1
           FROM org.unit_closure uc
-          WHERE uc.ancestor_type = ra.org_unit_type
+          WHERE uc.ancestor_type::text = ra.org_unit_type::text
             AND uc.ancestor_id = ra.org_unit_id
-            AND uc.descendant_type = p_unit_type
+            AND uc.descendant_type::text = p_unit_type::text
             AND uc.descendant_id = p_unit_id
         )
       )
@@ -343,7 +343,7 @@ BEGIN
     v_prev_hash::text
   );
 
-  v_row_hash := digest(v_canonical_row, 'sha256');
+  v_row_hash := extensions.digest(v_canonical_row, 'sha256');
 
   INSERT INTO core.audit_log (
     actor_user_id,

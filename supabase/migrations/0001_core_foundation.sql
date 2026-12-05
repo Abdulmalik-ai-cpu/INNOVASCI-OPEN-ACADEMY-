@@ -2,7 +2,11 @@
 -- InnovaSci Open Academy - SM-A Foundation
 -- Creates core schema with users, roles, audit, panels, delegation, recusal, student security, settings
 -- Enable required extensions
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+-- pgcrypto lives in its own schema (as on Supabase) so that functions declared
+-- with SET search_path = '' can call it as extensions.digest() etc.
+CREATE SCHEMA IF NOT EXISTS extensions;
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto" WITH SCHEMA extensions;
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
@@ -150,6 +154,39 @@ CREATE UNIQUE INDEX uq_role_assignments_active_unique ON core.role_assignments (
 WHERE
   status = 'active';
 
+-- core.has_active_d18_role
+-- D18 roles require WebAuthn enrolment. A CHECK constraint cannot read another
+-- table, so the predicate lives here and is called from the triggers that
+-- enforce chk_d18_requires_webauthn on both sides of the relationship.
+CREATE OR REPLACE FUNCTION core.has_active_d18_role(p_user_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT
+      1
+    FROM
+      core.role_assignments ra
+    WHERE
+      ra.user_id = p_user_id
+      AND ra.status = 'active'
+      AND ra.role_type IN (
+        'SuperAdmin',
+        'SystemAdmin',
+        'FinanceOfficer',
+        'Registrar'
+      )
+      AND ra.scope_start_date <= CURRENT_DATE
+      AND (
+        ra.scope_end_date IS NULL
+        OR ra.scope_end_date >= CURRENT_DATE
+      )
+  );
+$$;
+
 -- core.staff_accounts
 CREATE TABLE core.staff_accounts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
@@ -163,37 +200,85 @@ CREATE TABLE core.staff_accounts (
   CONSTRAINT chk_active_requires_mfa CHECK (
     status != 'active'
     OR mfa_enrolled_at IS NOT NULL
-  ),
-  -- CHECK: D18 roles require WebAuthn
-  CONSTRAINT chk_d18_requires_webauthn CHECK (
-    status != 'active'
-    OR NOT EXISTS (
-      SELECT
-        1
-      FROM
-        core.role_assignments ra
-      WHERE
-        ra.user_id = staff_accounts.user_id
-        AND ra.status = 'active'
-        AND ra.role_type IN (
-          'SuperAdmin',
-          'SystemAdmin',
-          'FinanceOfficer',
-          'Registrar'
-        )
-        AND ra.scope_start_date <= CURRENT_DATE
-        AND (
-          ra.scope_end_date IS NULL
-          OR ra.scope_end_date >= CURRENT_DATE
-        )
-    )
-    OR webauthn_enrolled_at IS NOT NULL
   )
 );
 
 CREATE INDEX idx_staff_accounts_user_id ON core.staff_accounts (user_id);
 
 CREATE INDEX idx_staff_accounts_status ON core.staff_accounts (status);
+
+-- core.enforce_staff_d18_webauthn
+-- chk_d18_requires_webauthn: an active staff account whose user holds a current
+-- D18 role must have WebAuthn enrolled.
+CREATE OR REPLACE FUNCTION core.enforce_staff_d18_webauthn()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.status = 'active'
+  AND NEW.webauthn_enrolled_at IS NULL
+  AND core.has_active_d18_role(NEW.user_id) THEN
+    RAISE EXCEPTION 'User % holds a D18 role and cannot have an active staff account without WebAuthn enrolment', NEW.user_id
+      USING ERRCODE = 'check_violation',
+            CONSTRAINT = 'chk_d18_requires_webauthn',
+            HINT = 'Enrol a WebAuthn factor or revoke the D18 role assignment first.';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_staff_accounts_d18_webauthn
+  BEFORE INSERT OR UPDATE ON core.staff_accounts
+  FOR EACH ROW
+  EXECUTE FUNCTION core.enforce_staff_d18_webauthn();
+
+-- core.enforce_role_d18_webauthn
+-- chk_d18_requires_webauthn, other direction: a D18 role cannot become effective
+-- for a user whose staff account is already active without WebAuthn.
+CREATE OR REPLACE FUNCTION core.enforce_role_d18_webauthn()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.status = 'active'
+  AND NEW.role_type IN (
+    'SuperAdmin',
+    'SystemAdmin',
+    'FinanceOfficer',
+    'Registrar'
+  )
+  AND NEW.scope_start_date <= CURRENT_DATE
+  AND (
+    NEW.scope_end_date IS NULL
+    OR NEW.scope_end_date >= CURRENT_DATE
+  )
+  AND EXISTS (
+    SELECT
+      1
+    FROM
+      core.staff_accounts sa
+    WHERE
+      sa.user_id = NEW.user_id
+      AND sa.status = 'active'
+      AND sa.webauthn_enrolled_at IS NULL
+  ) THEN
+    RAISE EXCEPTION 'D18 role % cannot be assigned to user %: the active staff account has no WebAuthn enrolment', NEW.role_type, NEW.user_id
+      USING ERRCODE = 'check_violation',
+            CONSTRAINT = 'chk_d18_requires_webauthn',
+            HINT = 'Enrol a WebAuthn factor for the user before assigning the role.';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_role_assignments_d18_webauthn
+  BEFORE INSERT OR UPDATE ON core.role_assignments
+  FOR EACH ROW
+  EXECUTE FUNCTION core.enforce_role_d18_webauthn();
 
 -- core.panels
 CREATE TABLE core.panels (

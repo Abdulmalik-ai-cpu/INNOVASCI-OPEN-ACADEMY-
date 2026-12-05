@@ -119,8 +119,8 @@ BEGIN
       OR (scope_type IS NOT NULL AND p_scope_type IS NOT NULL AND scope_id IS NOT NULL AND p_scope_id IS NOT NULL AND
           EXISTS (
             SELECT 1 FROM org.unit_closure uc
-            WHERE uc.ancestor_type = scope_type AND uc.ancestor_id = scope_id
-              AND uc.descendant_type = p_scope_type AND uc.descendant_id = p_scope_id
+            WHERE uc.ancestor_type::text = scope_type::text AND uc.ancestor_id = scope_id
+              AND uc.descendant_type::text = p_scope_type::text AND uc.descendant_id = p_scope_id
           ))
       OR (scope_type IS NULL AND scope_id IS NULL)
     )
@@ -144,7 +144,7 @@ CREATE OR REPLACE FUNCTION platform.settings_set(
   p_value jsonb,
   p_scope_type core.org_unit_type DEFAULT NULL,
   p_scope_id uuid DEFAULT NULL,
-  p_reason text
+  p_reason text DEFAULT NULL
 )
 RETURNS uuid
 LANGUAGE plpgsql
@@ -230,7 +230,7 @@ BEGIN
   PERFORM core.check_forbidden_role_pairs(p_user_id => NULL, p_new_role => p_role_type, p_new_scope_type => p_org_unit_type, p_new_scope_id => p_org_unit_id);
 
   -- Create auth user with random password (they'll set their own on first login via MFA enrolment)
-  v_temp_password := encode(gen_random_bytes(32), 'base64');
+  v_temp_password := encode(extensions.gen_random_bytes(32), 'base64');
 
   INSERT INTO auth.users (
     instance_id,
@@ -247,7 +247,7 @@ BEGIN
     'authenticated',
     'authenticated',
     p_email,
-    crypt(v_temp_password, gen_salt('bf')),
+    extensions.crypt(v_temp_password, extensions.gen_salt('bf')),
     now(),
     jsonb_build_object('legal_name', p_legal_name, 'display_name', p_display_name, 'is_staff', true),
     now(),
@@ -392,10 +392,29 @@ END;
 $$;
 
 -- Constraint trigger on role_assignments
+-- Trigger functions cannot take parameters, so this wrapper forwards NEW to the
+-- callable core.check_forbidden_role_pairs(...) above.
+CREATE OR REPLACE FUNCTION core.enforce_forbidden_role_pairs()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  PERFORM core.check_forbidden_role_pairs(
+    p_user_id := NEW.user_id,
+    p_new_role := NEW.role_type,
+    p_new_scope_type := NEW.org_unit_type,
+    p_new_scope_id := NEW.org_unit_id
+  );
+  RETURN NULL;
+END;
+$$;
+
 CREATE CONSTRAINT TRIGGER trg_check_forbidden_pairs
   AFTER INSERT OR UPDATE ON core.role_assignments
   FOR EACH ROW
-  EXECUTE FUNCTION core.check_forbidden_role_pairs();
+  EXECUTE FUNCTION core.enforce_forbidden_role_pairs();
 
 -- ============================================================
 -- PANEL, DELEGATION, RECUSAL FUNCTIONS
@@ -754,7 +773,7 @@ DECLARE
 BEGIN
   -- Generate 6-digit code
   v_code := lpad(floor(random() * 1000000)::text, 6, '0');
-  v_code_hash := crypt(v_code, gen_salt('bf'));
+  v_code_hash := extensions.crypt(v_code, extensions.gen_salt('bf'));
 
   INSERT INTO core.stepup_challenges (user_id, purpose, code_hash, expires_at)
   VALUES (p_user_id, p_purpose, v_code_hash, now() + interval '10 minutes')
@@ -788,7 +807,7 @@ BEGIN
     RETURN false;
   END IF;
 
-  IF v_challenge.code_hash != crypt(p_code, v_challenge.code_hash) THEN
+  IF v_challenge.code_hash != extensions.crypt(p_code, v_challenge.code_hash) THEN
     RETURN false;
   END IF;
 
@@ -920,7 +939,7 @@ BEGIN
       v_row.prev_hash::text
     );
 
-    v_expected_hash := digest(v_canonical_row, 'sha256');
+    v_expected_hash := extensions.digest(v_canonical_row, 'sha256');
 
     IF v_expected_hash != v_row.row_hash THEN
       v_broken_count := v_broken_count + 1;
