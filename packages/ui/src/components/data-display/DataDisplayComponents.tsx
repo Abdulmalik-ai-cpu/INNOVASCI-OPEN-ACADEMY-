@@ -175,7 +175,7 @@ const variantStyles: Record<BadgeVariant, { bg: string; text: string; dotColor: 
   success: { bg: 'rgba(3, 93, 247, 0.1)', text: colours.deepBlue, dotColor: colours.deepBlue },
   warning: { bg: 'rgba(120, 10, 250, 0.1)', text: colours.purple, dotColor: colours.purple },
   error: { bg: 'rgba(3, 93, 247, 0.1)', text: colours.deepBlue, dotColor: colours.deepBlue },
-  info: { bg: 'rgba(6, 127, 242, 0.1)', text: colours.deepBlue, dotColor: colours.deepBlue },
+  info: { bg: 'rgba(6, 127, 242, 0.1)', text: colours.blue, dotColor: colours.blue },
   ai: { bg: 'rgba(58, 49, 248, 0.1)', text: colours.electricBlue, dotColor: colours.electricBlue },
   neutral: { bg: 'rgba(16, 42, 114, 0.1)', text: colours.darkNavy, dotColor: colours.darkNavy },
 };
@@ -342,7 +342,7 @@ export const Stat: React.FC<StatProps> = ({ label, value, change, icon, trend, c
           style={{
             fontSize: typography.fontSize.xs,
             fontWeight: 600,
-            color: 'rgba(16, 42, 114, 0.6)',
+            color: '#102A72',
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
             margin: 0,
@@ -408,7 +408,7 @@ export const Stat: React.FC<StatProps> = ({ label, value, change, icon, trend, c
               {change.value >= 0 ? '+' : ''}
               {change.value}%
             </span>
-            <span style={{ fontSize: typography.fontSize.sm, color: 'rgba(16, 42, 114, 0.6)' }}>
+            <span style={{ fontSize: typography.fontSize.sm, color: '#102A72' }}>
               {change.label}
             </span>
           </div>
@@ -594,7 +594,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                   <p
                     style={{
                       fontSize: typography.fontSize.xs,
-                      color: 'rgba(16, 42, 114, 0.6)',
+                      color: '#102A72',
                       margin: `${spacing[1]} 0 0 0`,
                     }}
                   >
@@ -695,7 +695,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                   <p
                     style={{
                       fontSize: typography.fontSize.sm,
-                      color: 'rgba(16, 42, 114, 0.6)',
+                      color: '#102A72',
                       margin: `${spacing[1]} 0 0 0`,
                     }}
                   >

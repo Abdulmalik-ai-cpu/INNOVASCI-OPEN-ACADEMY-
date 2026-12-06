@@ -13,7 +13,7 @@ major_version = 17
 
 [db.seed]
 enabled = true
-sql_paths = ["./seed/seed.sql", "./seed/0002_catalogue.sql", "./seed/0003_admissions.sql"]
+sql_paths = ["./seed/seed.sql", "./seed/0002_catalogue.sql", "./seed/0003_admissions.sql", "./seed/0004_delivery.sql", "./seed/0005_assessment.sql"]
 
 [auth]
 enabled = true
@@ -69,31 +69,41 @@ webauthn_rp_id = "innovasciopenacademy.com.ng"
 webauthn_rp_name = "InnovaSci Open Academy"
 
 [functions]
-enabled = true
-port = 54324
-verify_jwt = true
-jwt_secret = "env(SUPABASE_JWT_SECRET)"
 
 [storage]
 enabled = true
 port = 54325
 file_size_limit = "50MiB"
-buckets = [
-  { name = "documents", public = false, allowed_mime_types = ["application/pdf", "image/png", "image/jpeg", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"], file_size_limit = "20MiB" },
-  { name = "avatars", public = true, allowed_mime_types = ["image/png", "image/jpeg", "image/webp"], file_size_limit = "5MiB" },
-  { name = "course-content", public = false, allowed_mime_types = ["video/mp4", "video/webm", "application/pdf"], file_size_limit = "500MiB" },
-  { name = "assets", public = true, allowed_mime_types = ["image/svg+xml", "image/png", "image/jpeg", "image/webp", "font/woff2"], file_size_limit = "10MiB" }
-]
+
+[storage.buckets.documents]
+public = false
+allowed_mime_types = ["application/pdf", "image/png", "image/jpeg", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
+file_size_limit = "20MiB"
+
+[storage.buckets.avatars]
+public = true
+allowed_mime_types = ["image/png", "image/jpeg", "image/webp"]
+file_size_limit = "5MiB"
+
+[storage.buckets.course-content]
+public = false
+allowed_mime_types = ["video/mp4", "video/webm", "application/pdf"]
+file_size_limit = "500MiB"
+
+[storage.buckets.assets]
+public = true
+allowed_mime_types = ["image/svg+xml", "image/png", "image/jpeg", "image/webp", "font/woff2"]
+file_size_limit = "10MiB"
 
 [realtime]
 enabled = true
 port = 54326
-ip_version = "ipv4"
+ip_version = "IPv4"
 
 [edge_runtime]
 enabled = true
 port = 54327
-policy = "per_function"
+policy = "per_worker"
 import_map = "supabase/functions/import_map.json"
 
 [edge_runtime.policies]

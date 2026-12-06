@@ -22,7 +22,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 
 # Build all packages
-RUN pnpm build
+RUN pnpm --filter @innovasci/staff... build
 
 # Production stage
 FROM node:20-alpine AS runner
@@ -31,11 +31,11 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 # Copy built files
-COPY --from=base /app/apps/staff/public ./public
 COPY --from=base /app/apps/staff/.next ./.next
 COPY --from=base /app/apps/staff/package.json ./package.json
+COPY --from=base /app/apps/staff/next.config.js ./next.config.js
 COPY --from=base /app/node_modules ./node_modules
 
 EXPOSE 3000
 
-CMD ["node", ".next/standalone/server.js"]
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "3000"]

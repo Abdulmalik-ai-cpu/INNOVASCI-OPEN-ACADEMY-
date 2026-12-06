@@ -510,7 +510,7 @@ export const Modal: React.FC<ModalProps> = ({
                   id="modal-description"
                   style={{
                     fontSize: typography.fontSize.sm,
-                    color: 'rgba(16, 42, 114, 0.6)',
+                    color: '#102A72',
                     margin: `${spacing[1]} 0 0 0`,
                   }}
                 >

@@ -64,11 +64,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body className="antialiased min-h-screen bg-white text-dark-navy">
-        <nav aria-label="Skip navigation">
+        <header>
           <a href="#main-content" className="skip-link">
             Skip to main content
           </a>
-        </nav>
+        </header>
         <main id="main-content">{children}</main>
       </body>
     </html>

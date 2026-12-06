@@ -25,7 +25,7 @@ export default function StaffPage() {
             >
               Staff Portal
             </h1>
-            <p style={{ fontSize: '1.125rem', color: 'rgba(16, 42, 114, 0.7)', margin: 0 }}>
+            <p style={{ fontSize: '1.125rem', color: '#102A72', margin: 0 }}>
               Role-based access for academic and administrative staff.
             </p>
           </Stack>
@@ -47,9 +47,7 @@ export default function StaffPage() {
                 >
                   Staff Sign In
                 </h2>
-                <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
-                  MFA required for all staff accounts
-                </p>
+                <p style={{ color: '#102A72', margin: 0 }}>MFA required for all staff accounts</p>
               </Stack>
               <Stack gap={4} style={{ maxWidth: '400px', margin: '0 auto' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -86,7 +84,7 @@ export default function StaffPage() {
                 style={{
                   textAlign: 'center',
                   fontSize: '0.875rem',
-                  color: 'rgba(16, 42, 114, 0.75)',
+                  color: '#102A72',
                 }}
               >
                 WebAuthn required for SuperAdmin, SystemAdmin, Finance Officer, Registrar
@@ -212,9 +210,7 @@ export default function StaffPage() {
                       {item.badge}
                     </Badge>
                   </div>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0, fontSize: '0.875rem' }}>
-                    {item.pages}
-                  </p>
+                  <p style={{ color: '#102A72', margin: 0, fontSize: '0.875rem' }}>{item.pages}</p>
                 </Card>
               ))}
             </div>

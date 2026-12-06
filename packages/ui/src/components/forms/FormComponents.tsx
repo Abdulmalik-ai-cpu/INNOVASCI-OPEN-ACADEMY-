@@ -204,7 +204,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             className="form-hint"
             style={{
               fontSize: typography.fontSize.sm,
-              color: 'rgba(16, 42, 114, 0.75)',
+              color: '#102A72',
               marginTop: spacing[1],
             }}
           >
@@ -314,7 +314,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             className="form-hint"
             style={{
               fontSize: typography.fontSize.sm,
-              color: 'rgba(16, 42, 114, 0.75)',
+              color: '#102A72',
               marginTop: spacing[1],
             }}
           >
@@ -466,7 +466,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             className="form-hint"
             style={{
               fontSize: typography.fontSize.sm,
-              color: 'rgba(16, 42, 114, 0.75)',
+              color: '#102A72',
               marginTop: spacing[1],
             }}
           >
@@ -590,7 +590,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               id={`${id}-desc`}
               style={{
                 fontSize: typography.fontSize.sm,
-                color: 'rgba(16, 42, 114, 0.75)',
+                color: '#102A72',
                 marginTop: spacing[1],
               }}
             >
@@ -752,7 +752,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
                     id={`${groupId}-${option.value}-desc`}
                     style={{
                       fontSize: typography.fontSize.sm,
-                      color: 'rgba(16, 42, 114, 0.75)',
+                      color: '#102A72',
                       marginTop: spacing[1],
                     }}
                   >
@@ -881,7 +881,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
               id={`${id}-desc`}
               style={{
                 fontSize: typography.fontSize.sm,
-                color: 'rgba(16, 42, 114, 0.75)',
+                color: '#102A72',
                 marginTop: spacing[1],
               }}
             >
