@@ -1465,6 +1465,18 @@ SELECT 'consolidation.map_version', '1'::jsonb, NULL, NULL, now(),
        '00000000-0000-0000-0000-000000000001'::uuid, 'SM-B/SM-K defaults'
 WHERE NOT EXISTS (SELECT 1 FROM platform.settings s WHERE s.key = 'consolidation.map_version' AND s.scope_type IS NULL AND s.scope_id IS NULL);
 
-SELECT academic.validate_catalogue();
-SELECT org.refresh_unit_closure();
+-- Both functions return void, so run them and report counts to make the seed
+-- output verifiable.
+DO $seed_catalogue_check$
+BEGIN
+  PERFORM academic.validate_catalogue ();
+  PERFORM org.refresh_unit_closure ();
+END
+$seed_catalogue_check$;
+
+SELECT
+  (SELECT count(*) FROM org.domains) AS domains,
+  (SELECT count(*) FROM org.programme_families) AS families,
+  (SELECT count(*) FROM org.levels) AS levels,
+  (SELECT count(*) FROM org.unit_closure) AS unit_closure_rows;
 

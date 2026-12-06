@@ -263,9 +263,18 @@ VALUES
   )
 ON CONFLICT (id) DO NOTHING;
 
--- Refresh unit closure
+-- Refresh unit closure. The function returns void, so report the resulting
+-- row count instead of a blank result.
+DO $seed_closure$
+BEGIN
+  PERFORM org.refresh_unit_closure ();
+END
+$seed_closure$;
+
 SELECT
-  org.refresh_unit_closure ();
+  count(*) AS unit_closure_rows
+FROM
+  org.unit_closure;
 
 -- ============================================================
 -- PLATFORM SETTINGS (defaults)
