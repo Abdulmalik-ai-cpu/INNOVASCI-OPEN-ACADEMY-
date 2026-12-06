@@ -146,11 +146,11 @@ jobs:
 
       - name: Start preview servers
         run: |
-          nohup pnpm --filter=@innovasci/www run start -- -p 3000 > /tmp/www.log 2>&1 &
-          nohup pnpm --filter=@innovasci/apply run start -- -p 3001 > /tmp/apply.log 2>&1 &
-          nohup pnpm --filter=@innovasci/learn run start -- -p 3002 > /tmp/learn.log 2>&1 &
-          nohup pnpm --filter=@innovasci/staff run start -- -p 3003 > /tmp/staff.log 2>&1 &
-          nohup pnpm --filter=@innovasci/verify run start -- -p 3004 > /tmp/verify.log 2>&1 &
+          nohup pnpm --filter=@innovasci/www exec next start -p 3000 > /tmp/www.log 2>&1 &
+          nohup pnpm --filter=@innovasci/apply exec next start -p 3001 > /tmp/apply.log 2>&1 &
+          nohup pnpm --filter=@innovasci/learn exec next start -p 3002 > /tmp/learn.log 2>&1 &
+          nohup pnpm --filter=@innovasci/staff exec next start -p 3003 > /tmp/staff.log 2>&1 &
+          nohup pnpm --filter=@innovasci/verify exec next start -p 3004 > /tmp/verify.log 2>&1 &
           for spec in 3000:/ 3001:/apply 3002:/learn 3003:/staff 3004:/verify; do
             port=${spec%%:*}
             path=${spec#*:}
