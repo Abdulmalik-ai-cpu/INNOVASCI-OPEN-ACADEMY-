@@ -25,7 +25,7 @@ export default function ApplyPage() {
             >
               Apply to InnovaSci Open Academy
             </h1>
-            <p style={{ fontSize: '1.125rem', color: 'rgba(16, 42, 114, 0.7)', margin: 0 }}>
+            <p style={{ fontSize: '1.125rem', color: '#102A72', margin: 0 }}>
               Start your application for the July 2027 intake. 33 programme families across 3
               domains.
             </p>
@@ -48,7 +48,7 @@ export default function ApplyPage() {
                 >
                   Create Your Account
                 </h2>
-                <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                <p style={{ color: '#102A72', margin: 0 }}>
                   Enter your email to begin the application process
                 </p>
               </Stack>
@@ -67,7 +67,7 @@ export default function ApplyPage() {
                 style={{
                   textAlign: 'center',
                   fontSize: '0.875rem',
-                  color: 'rgba(16, 42, 114, 0.6)',
+                  color: '#102A72',
                 }}
               >
                 By continuing, you agree to our{' '}
@@ -152,7 +152,7 @@ export default function ApplyPage() {
                       <p
                         style={{
                           fontSize: '0.875rem',
-                          color: 'rgba(16, 42, 114, 0.6)',
+                          color: '#102A72',
                           margin: '0.25rem 0 0 0',
                         }}
                       >
