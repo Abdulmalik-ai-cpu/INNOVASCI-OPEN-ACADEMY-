@@ -175,7 +175,7 @@ const variantStyles: Record<BadgeVariant, { bg: string; text: string; dotColor: 
   success: { bg: 'rgba(3, 93, 247, 0.1)', text: colours.deepBlue, dotColor: colours.deepBlue },
   warning: { bg: 'rgba(120, 10, 250, 0.1)', text: colours.purple, dotColor: colours.purple },
   error: { bg: 'rgba(3, 93, 247, 0.1)', text: colours.deepBlue, dotColor: colours.deepBlue },
-  info: { bg: 'rgba(6, 127, 242, 0.1)', text: colours.blue, dotColor: colours.blue },
+  info: { bg: 'rgba(6, 127, 242, 0.1)', text: colours.deepBlue, dotColor: colours.deepBlue },
   ai: { bg: 'rgba(58, 49, 248, 0.1)', text: colours.electricBlue, dotColor: colours.electricBlue },
   neutral: { bg: 'rgba(16, 42, 114, 0.1)', text: colours.darkNavy, dotColor: colours.darkNavy },
 };

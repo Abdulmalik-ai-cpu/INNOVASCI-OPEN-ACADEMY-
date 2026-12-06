@@ -185,23 +185,66 @@ jobs:
       - name: Build apps
         run: pnpm build
 
-      - name: Start preview servers
+      # Each app serves its documented port: www 3000, apply 3001, learn 3002,
+      # staff 3003, verify 3004. The last four are mounted on a `basePath`, so the
+      # audited URL includes it.
+      - name: Start app servers
         run: |
-          pnpm --filter=@innovasci/www run build &
-          pnpm --filter=@innovasci/apply run build &
-          pnpm --filter=@innovasci/learn run build &
-          pnpm --filter=@innovasci/staff run build &
-          pnpm --filter=@innovasci/verify run build &
-          sleep 30
+          set -uo pipefail
+          SERVER_DIR="${RUNNER_TEMP:-/tmp}/app-servers"
+          mkdir -p "$SERVER_DIR"
+          : > "$SERVER_DIR/pids"
+
+          start_app() {
+            local name=$1
+            pnpm --filter="@innovasci/${name}" start > "$SERVER_DIR/${name}.log" 2>&1 &
+            echo $! >> "$SERVER_DIR/pids"
+          }
+          for app in www apply learn staff verify; do
+            start_app "$app"
+          done
+
+          wait_for_url() {
+            local url=$1
+            for _ in $(seq 1 60); do
+              if curl -fsS -o /dev/null "$url"; then
+                echo "$url is serving"
+                return 0
+              fi
+              sleep 1
+            done
+            echo "::error::$url did not answer after 60s; server logs:"
+            tail -n 50 "$SERVER_DIR"/*.log
+            return 1
+          }
+
+          for url in \
+            http://localhost:3000/ \
+            http://localhost:3001/apply \
+            http://localhost:3002/learn \
+            http://localhost:3003/staff \
+            http://localhost:3004/verify; do
+            wait_for_url "$url" || exit 1
+          done
 
       - name: Run axe accessibility tests
         run: |
-          npx @axe-core/cli http://localhost:3000 --save --exit
-          npx @axe-core/cli http://localhost:3001 --save --exit
-          npx @axe-core/cli http://localhost:3002 --save --exit
-          npx @axe-core/cli http://localhost:3003 --save --exit
-          npx @axe-core/cli http://localhost:3004 --save --exit
-        continue-on-error: false
+          npx @axe-core/cli http://localhost:3000/ --save --exit
+          npx @axe-core/cli http://localhost:3001/apply --save --exit
+          npx @axe-core/cli http://localhost:3002/learn --save --exit
+          npx @axe-core/cli http://localhost:3003/staff --save --exit
+          npx @axe-core/cli http://localhost:3004/verify --save --exit
+
+      - name: Stop app servers
+        if: always()
+        run: |
+          SERVER_DIR="${RUNNER_TEMP:-/tmp}/app-servers"
+          if [ -f "$SERVER_DIR/pids" ]; then
+            while read -r pid; do
+              [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+            done < "$SERVER_DIR/pids"
+          fi
+          pkill -f "next-server" || true
 
   # Color token validation
   color-validation:

@@ -57,7 +57,7 @@ export default function VerifyPage() {
                 >
                   Certificate Verification
                 </h2>
-                <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                   Every certificate has a unique reference number and QR code for verification
                 </p>
               </Stack>
@@ -157,7 +157,7 @@ export default function VerifyPage() {
                       {item.badge}
                     </Badge>
                   </div>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0, fontSize: '0.875rem' }}>
+                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0, fontSize: '0.875rem' }}>
                     {item.desc}
                   </p>
                 </Card>

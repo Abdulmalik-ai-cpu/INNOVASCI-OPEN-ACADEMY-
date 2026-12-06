@@ -48,7 +48,7 @@ export default function ApplyPage() {
                 >
                   Create Your Account
                 </h2>
-                <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                   Enter your email to begin the application process
                 </p>
               </Stack>
@@ -67,7 +67,7 @@ export default function ApplyPage() {
                 style={{
                   textAlign: 'center',
                   fontSize: '0.875rem',
-                  color: 'rgba(16, 42, 114, 0.6)',
+                  color: 'rgba(16, 42, 114, 0.75)',
                 }}
               >
                 By continuing, you agree to our{' '}
@@ -152,7 +152,7 @@ export default function ApplyPage() {
                       <p
                         style={{
                           fontSize: '0.875rem',
-                          color: 'rgba(16, 42, 114, 0.6)',
+                          color: 'rgba(16, 42, 114, 0.75)',
                           margin: '0.25rem 0 0 0',
                         }}
                       >

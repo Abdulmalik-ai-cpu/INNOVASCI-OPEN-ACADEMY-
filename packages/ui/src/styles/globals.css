@@ -26,7 +26,7 @@
   --colour-background: var(--colour-white);
   --colour-surface: var(--colour-white);
   --colour-text: var(--colour-dark-navy);
-  --colour-text-muted: rgba(16, 42, 114, 0.6);
+  --colour-text-muted: rgba(16, 42, 114, 0.75);
   --colour-link: var(--colour-deep-blue);
   --colour-focus: var(--colour-electric-blue);
   --colour-ai: var(--colour-electric-blue);

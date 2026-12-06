@@ -47,7 +47,7 @@ export default function LearnPage() {
                 >
                   Sign In
                 </h2>
-                <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                   Enter your credentials to access the portal
                 </p>
               </Stack>
@@ -86,7 +86,7 @@ export default function LearnPage() {
                 style={{
                   textAlign: 'center',
                   fontSize: '0.875rem',
-                  color: 'rgba(16, 42, 114, 0.6)',
+                  color: 'rgba(16, 42, 114, 0.75)',
                 }}
               >
                 <a href="/forgot-password" style={{ color: 'var(--colour-primary)' }}>
@@ -184,7 +184,7 @@ export default function LearnPage() {
                       {item.badge}
                     </Badge>
                   </div>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0, fontSize: '0.875rem' }}>
+                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0, fontSize: '0.875rem' }}>
                     {item.desc}
                   </p>
                 </Card>

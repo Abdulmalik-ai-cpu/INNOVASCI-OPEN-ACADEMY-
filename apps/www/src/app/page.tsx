@@ -24,6 +24,7 @@ export default function HomePage() {
             align="center"
             style={{ textAlign: 'center', maxWidth: '800px', margin: '0 auto' }}
           >
+            <h1 className="sr-only">InnovaSci Open Academy</h1>
             <Seal size="xl" variant="colour" />
             <Tagline size="lg" variant="colour" />
             <p
@@ -182,7 +183,7 @@ export default function HomePage() {
                       Computational Life Sciences
                     </h3>
                   </div>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                     11 programme families including Bioinformatics, Computational Biology, Genomics,
                     Systems Biology, and more.
                   </p>
@@ -223,7 +224,7 @@ export default function HomePage() {
                       Computational Molecular Sciences
                     </h3>
                   </div>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                     10 programme families including Quantum Chemistry, Molecular Modeling, Materials
                     Science, and Drug Discovery.
                   </p>
@@ -265,7 +266,7 @@ export default function HomePage() {
                       Digital Agriculture
                     </h3>
                   </div>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                     12 programme families including Crop Science, Soil Science, Plant Breeding,
                     Precision Agriculture, and Agri-Robotics.
                   </p>
@@ -335,7 +336,7 @@ export default function HomePage() {
                   >
                     Cohort-Based Learning
                   </h3>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                     Learn alongside peers in structured 13-week levels with weekly live sessions and
                     fixed milestones.
                   </p>
@@ -378,7 +379,7 @@ export default function HomePage() {
                   >
                     Hands-On Projects
                   </h3>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                     Every level includes a capstone project with mentorship, checkpoints, and
                     portfolio-ready outcomes.
                   </p>
@@ -419,7 +420,7 @@ export default function HomePage() {
                   >
                     Professional Certificates
                   </h3>
-                  <p style={{ color: 'rgba(16, 42, 114, 0.6)', margin: 0 }}>
+                  <p style={{ color: 'rgba(16, 42, 114, 0.75)', margin: 0 }}>
                     PKI-signed certificates and transcripts with public verification. Recognized by
                     employers globally.
                   </p>
@@ -480,7 +481,7 @@ export default function HomePage() {
               <PoweredBy variant="white" />
             </Stack>
             <Stack gap={3}>
-              <h4 style={{ fontWeight: 600, margin: 0 }}>Programmes</h4>
+              <h3 style={{ fontWeight: 600, margin: 0 }}>Programmes</h3>
               <a
                 href="/programmes"
                 style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}
@@ -501,7 +502,7 @@ export default function HomePage() {
               </a>
             </Stack>
             <Stack gap={3}>
-              <h4 style={{ fontWeight: 600, margin: 0 }}>Support</h4>
+              <h3 style={{ fontWeight: 600, margin: 0 }}>Support</h3>
               <a href="/admission" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
                 Admission Help
               </a>
@@ -513,7 +514,7 @@ export default function HomePage() {
               </a>
             </Stack>
             <Stack gap={3}>
-              <h4 style={{ fontWeight: 600, margin: 0 }}>Legal</h4>
+              <h3 style={{ fontWeight: 600, margin: 0 }}>Legal</h3>
               <a href="/terms" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem' }}>
                 Terms of Service
               </a>
