@@ -146,20 +146,33 @@ jobs:
 
       - name: Start preview servers
         run: |
-          pnpm --filter=@innovasci/www run build &
-          pnpm --filter=@innovasci/apply run build &
-          pnpm --filter=@innovasci/learn run build &
-          pnpm --filter=@innovasci/staff run build &
-          pnpm --filter=@innovasci/verify run build &
-          sleep 30
+          nohup pnpm --filter=@innovasci/www run start -- -p 3000 > /tmp/www.log 2>&1 &
+          nohup pnpm --filter=@innovasci/apply run start -- -p 3001 > /tmp/apply.log 2>&1 &
+          nohup pnpm --filter=@innovasci/learn run start -- -p 3002 > /tmp/learn.log 2>&1 &
+          nohup pnpm --filter=@innovasci/staff run start -- -p 3003 > /tmp/staff.log 2>&1 &
+          nohup pnpm --filter=@innovasci/verify run start -- -p 3004 > /tmp/verify.log 2>&1 &
+          for spec in 3000:/ 3001:/apply 3002:/learn 3003:/staff 3004:/verify; do
+            port=${spec%%:*}
+            path=${spec#*:}
+            for i in $(seq 1 30); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${port}${path}" || true)
+              [ "$code" = "200" ] && break
+              sleep 2
+            done
+            if [ "$code" != "200" ]; then
+              echo "Preview server on port ${port} did not become ready (last status ${code})"
+              cat "/tmp/$(echo "$path" | sed 's#^/##; s#^$#www#')"*.log 2>/dev/null || true
+              exit 1
+            fi
+          done
 
       - name: Run axe accessibility tests
         run: |
           npx @axe-core/cli http://localhost:3000 --save --exit
-          npx @axe-core/cli http://localhost:3001 --save --exit
-          npx @axe-core/cli http://localhost:3002 --save --exit
-          npx @axe-core/cli http://localhost:3003 --save --exit
-          npx @axe-core/cli http://localhost:3004 --save --exit
+          npx @axe-core/cli http://localhost:3001/apply --save --exit
+          npx @axe-core/cli http://localhost:3002/learn --save --exit
+          npx @axe-core/cli http://localhost:3003/staff --save --exit
+          npx @axe-core/cli http://localhost:3004/verify --save --exit
         continue-on-error: false
 
   # Color token validation
