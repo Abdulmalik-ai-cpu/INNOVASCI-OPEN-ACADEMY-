@@ -383,8 +383,10 @@ jobs:
     if: failure() && github.event_name != 'pull_request'
     steps:
       - name: Send failure notification
-        if: secrets.SLACK_WEBHOOK_URL != ''
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        if: env.SLACK_WEBHOOK_URL != ''
         run: |
           curl -X POST -H 'Content-type: application/json' \
             --data '{"text":"CI pipeline failed for ${{ github.repository }} (${{ github.sha }})"}' \
-            ${{ secrets.SLACK_WEBHOOK_URL }}
+            "$SLACK_WEBHOOK_URL"
