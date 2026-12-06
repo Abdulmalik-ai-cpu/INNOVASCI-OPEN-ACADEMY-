@@ -165,14 +165,17 @@ jobs:
 
           wait_for_url() {
             local url=$1
-            for _ in $(seq 1 60); do
-              if curl -fsS -o /dev/null "$url"; then
+            local deadline=$((SECONDS + 120))
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              # Bounded per attempt so a server that accepts but never answers
+              # cannot hang the job.
+              if curl -fsS --connect-timeout 2 --max-time 5 -o /dev/null "$url"; then
                 echo "$url is serving"
                 return 0
               fi
               sleep 1
             done
-            echo "::error::$url did not answer after 60s; server logs:"
+            echo "::error::$url did not answer after 120s; server logs:"
             tail -n 50 "$SERVER_DIR"/*.log
             return 1
           }
