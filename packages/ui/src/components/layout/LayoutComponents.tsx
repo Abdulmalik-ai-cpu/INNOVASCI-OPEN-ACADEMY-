@@ -489,7 +489,7 @@ export const Divider = React.forwardRef<HTMLHRElement, DividerProps>(
           <span
             style={{
               fontSize: '0.75rem',
-              color: 'rgba(16, 42, 114, 0.6)',
+              color: '#102A72',
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
             }}

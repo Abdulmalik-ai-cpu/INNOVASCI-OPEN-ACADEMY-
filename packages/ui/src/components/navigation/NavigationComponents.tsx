@@ -109,7 +109,7 @@ export const Tabs: React.FC<TabsProps> = ({
       container: { borderBottom: `1px solid rgba(16, 42, 114, 0.1)` },
       tab: (isActive: boolean) => ({
         padding: `${spacing[3]} ${spacing[4]}`,
-        color: isActive ? colours.deepBlue : 'rgba(16, 42, 114, 0.6)',
+        color: isActive ? colours.deepBlue : '#102A72',
         fontWeight: isActive ? 600 : 500,
         borderBottom: isActive ? `2px solid ${colours.deepBlue}` : '2px solid transparent',
         marginBottom: '-1px',
@@ -133,7 +133,7 @@ export const Tabs: React.FC<TabsProps> = ({
       container: {},
       tab: (isActive: boolean) => ({
         padding: `${spacing[3]} ${spacing[4]}`,
-        color: isActive ? colours.deepBlue : 'rgba(16, 42, 114, 0.6)',
+        color: isActive ? colours.deepBlue : '#102A72',
         fontWeight: isActive ? 600 : 500,
         position: 'relative',
         '&::after': isActive
