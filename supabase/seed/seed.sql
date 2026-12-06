@@ -272,7 +272,9 @@ END
 $seed_closure$;
 
 SELECT
-  count(*) AS unit_closure_rows
+  count(*) AS unit_closure_rows,
+  (SELECT count(*) FROM org.units) AS org_units,
+  'seed.sql stage: run 0002_catalogue.sql for the full catalogue' AS stage
 FROM
   org.unit_closure;
 
