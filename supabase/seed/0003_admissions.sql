@@ -1,5 +1,33 @@
 -- Seed 0003: SM-C admissions settings and public webinars.
--- Run after seed.sql and 0002_catalogue.sql.
+-- Run after seed.sql and 0002_catalogue.sql. The synthetic founder is created
+-- here when seed.sql has not run yet, because platform.settings.set_by
+-- references auth.users and must point at an existing row.
+INSERT INTO auth.users (
+  id,
+  instance_id,
+  aud,
+  role,
+  email,
+  email_confirmed_at,
+  raw_app_meta_data,
+  raw_user_meta_data,
+  created_at,
+  updated_at
+)
+VALUES (
+  '00000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000000',
+  'authenticated',
+  'authenticated',
+  'founder@seed.innovasci.test',
+  now(),
+  '{"provider": "email", "providers": ["email"]}',
+  '{"legal_name": "Seed Founder", "is_staff": true}',
+  now(),
+  now()
+)
+ON CONFLICT (id) DO NOTHING;
+
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', FALSE),
        set_config('request.jwt.claim.role', 'authenticated', FALSE);
 

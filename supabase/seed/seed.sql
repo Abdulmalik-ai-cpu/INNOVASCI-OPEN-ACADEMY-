@@ -31,7 +31,8 @@ VALUES
     '{"legal_name": "Seed Founder", "is_staff": true}',
     NOW (),
     NOW ()
-  );
+  )
+ON CONFLICT (id) DO NOTHING;
 
 -- Audit triggers read auth.uid(); seed as the synthetic founder so the
 -- core.audit_log.actor_user_id NOT NULL constraint is satisfied.
@@ -66,7 +67,8 @@ VALUES
     NULL,
     NULL,
     'active'
-  );
+  )
+ON CONFLICT (id) DO NOTHING;
 
 -- Domains
 INSERT INTO
@@ -106,7 +108,8 @@ VALUES
     'Academy',
     '00000000-0000-0000-0000-000000000001',
     'active'
-  );
+  )
+ON CONFLICT (id) DO NOTHING;
 
 -- Programme Families (33 total - abbreviated for seed)
 INSERT INTO
@@ -257,7 +260,8 @@ VALUES
     'Domain',
     '10000000-0000-0000-0000-000000000003',
     'active'
-  );
+  )
+ON CONFLICT (id) DO NOTHING;
 
 -- Refresh unit closure
 SELECT
@@ -266,6 +270,13 @@ SELECT
 -- ============================================================
 -- PLATFORM SETTINGS (defaults)
 -- ============================================================
+-- Insert the defaults only once so re-running the seed is safe.
+DO $seed_settings$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM platform.settings
+    WHERE key = 'academy.name' AND scope_type IS NULL AND scope_id IS NULL
+  ) THEN
 INSERT INTO
   platform.settings (
     key,
@@ -665,6 +676,9 @@ VALUES
     '00000000-0000-0000-0000-000000000001',
     'Alumni Comms retainer'
   );
+  END IF;
+END
+$seed_settings$;
 
 -- ============================================================
 -- NEAREST FAMILY MAP (for consolidation)
@@ -672,6 +686,12 @@ VALUES
 -- This would be a separate table in Group B, but we add sample data here
 -- CREATE TABLE IF NOT EXISTS org.nearest_family_map (...)
 -- For now, just note the structure in settings
+DO $seed_map$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM platform.settings
+    WHERE key = 'consolidation.nearest_family_map' AND scope_type IS NULL AND scope_id IS NULL
+  ) THEN
 INSERT INTO
   platform.settings (
     key,
@@ -692,3 +712,6 @@ VALUES
     '00000000-0000-0000-0000-000000000001',
     'Initial nearest family map'
   );
+  END IF;
+END
+$seed_map$;
