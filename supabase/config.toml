@@ -69,10 +69,6 @@ webauthn_rp_id = "innovasciopenacademy.com.ng"
 webauthn_rp_name = "InnovaSci Open Academy"
 
 [functions]
-enabled = true
-port = 54324
-verify_jwt = true
-jwt_secret = "env(SUPABASE_JWT_SECRET)"
 
 [storage]
 enabled = true
