@@ -40,5 +40,11 @@ jobs:
       - name: Release freeze check
         run: node scripts/check-freeze.mjs
 
+      - name: Credentials guard
+        run: node scripts/check-credentials.mjs
+
+      - name: Communications guard
+        run: node scripts/check-comms.mjs
+
       - name: Migration manifest drift check
         run: node scripts/check-drift.mjs

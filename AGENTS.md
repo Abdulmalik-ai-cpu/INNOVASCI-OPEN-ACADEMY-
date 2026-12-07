@@ -8,11 +8,11 @@
 
 ## Database
 
-- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0008_assessment.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`.
-- Seed: `supabase/seed/seed.sql` (synthetic founder and settings), then `supabase/seed/0002_catalogue.sql` (3 domains, 33 families, 99 levels, intakes, 13-week calendar, nearest-family map), `supabase/seed/0003_admissions.sql` (admissions thresholds and public webinars), `supabase/seed/0004_delivery.sql` (delivery settings and the load-test record), and `supabase/seed/0005_assessment.sql` (assessment settings).
+- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0010_communications_alumni.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`.
+- Seed: `supabase/seed/seed.sql` (synthetic founder and settings), then `supabase/seed/0002_catalogue.sql` (3 domains, 33 families, 99 levels, intakes, 13-week calendar, nearest-family map), `supabase/seed/0003_admissions.sql` (admissions thresholds and public webinars), `supabase/seed/0004_delivery.sql` (delivery settings and the load-test record), `supabase/seed/0005_assessment.sql` (assessment settings), `supabase/seed/0006_credentials.sql` (signatories, stamps, templates), and `supabase/seed/0007_comms.sql` (notification templates, comms settings, KPI targets, data keys, wellbeing resources).
 - `supabase/config.toml` sets `[db.seed].sql_paths`; `npx supabase db reset` applies all five seed files.
 - Audit triggers call `core.audit()` with `auth.uid()`. Seed scripts that insert audited rows must set `request.jwt.claim.sub` and `request.jwt.claim.role` transaction-locally.
-- pgTAP suites live in `supabase/tests/pgtap/`; run with `npx supabase db test` or `psql -f` against a seeded database. `06_delivery_test.sql` covers SM-D and `07_assessment_test.sql` covers SM-E.
+- pgTAP suites live in `supabase/tests/pgtap/`; run with `npx supabase db test` or `psql -f` against a seeded database. `06_delivery_test.sql` covers SM-D, `07_assessment_test.sql` covers SM-E, `08_credentials_test.sql` covers SM-G, and `09_communications_test.sql` covers SM-H.
 
 ## Guards
 
@@ -22,6 +22,8 @@
 - `node scripts/check-export-registry.mjs` — personal-data tables are in `platform.export_registry`.
 - `node scripts/check-consent-purposes.mjs`, `check-retention-registry.mjs`, `check-freeze.mjs`.
 - `node scripts/check-admissions.mjs` — SM-C tables are row-gated, the browser surface is `api` only, and admissions thresholds are seeded.
+- `node scripts/check-credentials.mjs` — SM-G documents verify by reference only, never by name, and no private key is stored.
+- `node scripts/check-comms.mjs` — every email and SMS goes through `platform.outbox`; no group sends directly.
 - After changing migrations: `node scripts/check-drift.mjs --update`.
 
 ## Rules that shape the code
@@ -31,3 +33,7 @@
 - No student is moved without a recorded answer; silence defers with the fee held.
 - A run is activated only from the approved run list, with published content and at least one paid student.
 - Student and staff exports read only `platform.export_registry` tables.
+- Every email and SMS is queued in `platform.outbox` and dispatched once by `comms.dispatch_outbox()`; critical alerts use email plus SMS, or email plus in-portal when SMS is unavailable.
+- Marketing needs a marketing consent and an unsubscribe link; legal and run-status messages ignore a marketing unsubscribe but never a hard bounce.
+- A referral credit is released only after the first payment clears the refund window, with a cap and a twelve-month expiry.
+- Public pages that render fees, dates or catalogue data refuse editorial blocks; those values come only from the approved `content.data_keys` list.
