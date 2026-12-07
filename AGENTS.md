@@ -8,7 +8,7 @@
 
 ## Database
 
-- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0012_notice_banner.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`; SM-F lives in `0011_finance.sql`; Addendum 1 (notice banner) lives in `0012_notice_banner.sql`.
+- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0013_finance_completion.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`; SM-F lives in `0011_finance.sql` and `0013_finance_completion.sql`; Addendum 1 (notice banner) lives in `0012_notice_banner.sql`.
 - Seed: `supabase/seed/seed.sql` (synthetic founder and settings), then `supabase/seed/0002_catalogue.sql` (3 domains, 33 families, 99 levels, intakes, 13-week calendar, nearest-family map), `supabase/seed/0003_admissions.sql` (admissions thresholds and public webinars), `supabase/seed/0004_delivery.sql` (delivery settings and the load-test record), `supabase/seed/0005_assessment.sql` (assessment settings), `supabase/seed/0006_credentials.sql` (signatories, stamps, templates), `supabase/seed/0007_comms.sql` (notification templates, comms settings, KPI targets, data keys, wellbeing resources), `supabase/seed/0008_finance.sql` (fee schedule, FX, rate card, gateway and scholarship catalogue), and `supabase/seed/0009_notices.sql` (notice components, protected periods, wording templates, page map and feature flags).
 - `supabase/config.toml` sets `[db.seed].sql_paths`; `npx supabase db reset` applies all eight seed files.
 - Audit triggers call `core.audit()` with `auth.uid()`. Seed scripts that insert audited rows must set `request.jwt.claim.sub` and `request.jwt.claim.role` transaction-locally.
@@ -25,7 +25,8 @@
 - `node scripts/check-credentials.mjs` — SM-G documents verify by reference only, never by name, and no private key is stored.
 - `node scripts/check-comms.mjs` — every email and SMS goes through `platform.outbox`; no group sends directly.
 - `node scripts/check-notices.mjs` — Addendum 1 notices are data-driven, row-gated, audited, capped, text-only and read only through `api`.
-- `node scripts/check-finance.mjs` — SM-F fees are data, payments are Finance-only, card data is never stored, sponsor links and transfer proofs are capability-checked, refunds and payouts are gated.
+- `node scripts/check-finance.mjs` — SM-F fees are data, payments are Finance-only, card data is never stored, sponsor links and transfer proofs are capability-checked, refunds and payouts are gated, repeat fees and build fees are present, and the SM-H finance reports exist.
+- `node scripts/check-finance-concurrency.mjs` — 16 concurrent database sessions get unique, gap-free finance numbers.
 - After changing migrations: `node scripts/check-drift.mjs --update`.
 
 ## Rules that shape the code
@@ -48,3 +49,8 @@
 - Notices are data: components, lead times, protected periods, wording, the page map and the poll interval are rows. The public feed is capped, text-only, checksummed and served through `api`; the strip is a labelled non-modal region and never blocks a page.
 - A notice goes through two-person approval, writes `core.audit()` in the same transaction, and queues `service_notice` in `platform.outbox`; it never sends on its own.
 - An app with a `basePath` redirects `/` to that basePath, so standalone deployments do not 404 at the domain root.
+- A repeat of a failed level pays `finance.repeat.fee_pct` of the level fee; a `provisional_prepay` credit is applied to the repeat invoice.
+- The course build fee is paid once, to the course owner, on the first completed run of a course.
+- Paystack sends `charge.success` with a nested `data` object; the adapter must read it, reject amount or currency mismatches, and store only sanitised fields.
+- SM-H reads finance through the `api.report_finance_*` views. The views are `security_invoker`, so RLS remains the row gate.
+- The SM-F architecture and acceptance traceability live in `docs/architecture/sm-f-finance.md`; operations follow `docs/runbooks/finance.md`.

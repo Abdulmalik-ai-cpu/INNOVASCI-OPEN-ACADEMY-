@@ -33,7 +33,8 @@ VALUES
   ('f0000000-0000-0000-0000-000000000013','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-sponsor@example.test',now(),'{}','{}'),
   ('f0000000-0000-0000-0000-000000000014','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-other@example.test',now(),'{}','{}'),
   ('f0000000-0000-0000-0000-000000000015','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-registrar@example.test',now(),'{}','{}'),
-  ('f0000000-0000-0000-0000-000000000016','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-dual@example.test',now(),'{}','{}')
+  ('f0000000-0000-0000-0000-000000000016','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-dual@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000017','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-repeat@example.test',now(),'{}','{}')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO core.profiles (user_id, legal_name, display_name, kind, status, country_code)
@@ -53,7 +54,8 @@ VALUES
   ('f0000000-0000-0000-0000-000000000013','Sade Sponsor','Sade Sponsor','partner','active','NG'),
   ('f0000000-0000-0000-0000-000000000014','Ola Other','Ola Other','student','active','NG'),
   ('f0000000-0000-0000-0000-000000000015','Rita Registrar','Rita Registrar','staff','active','NG'),
-  ('f0000000-0000-0000-0000-000000000016','Dara Dual','Dara Dual','staff','active','NG')
+  ('f0000000-0000-0000-0000-000000000016','Dara Dual','Dara Dual','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000017','Rita Repeat','Rita Repeat','student','active','NG')
 ON CONFLICT (user_id) DO NOTHING;
 
 SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001', true, true);
@@ -123,7 +125,7 @@ WITH ins AS (
 CREATE TEMP TABLE t_course AS
 WITH ins AS (
   INSERT INTO delivery.courses (code, title, hours, owner_id, domain_id)
-  VALUES ('F-B1','Finance test course',10,'f0000000-0000-0000-0000-000000000004',(SELECT domain_id FROM t_family))
+  VALUES ('F-B1','Finance test course',10,'f0000000-0000-0000-0000-000000000009',(SELECT domain_id FROM t_family))
   RETURNING id
 ) SELECT id FROM ins;
 
@@ -824,6 +826,196 @@ SELECT ok((SELECT verified_at IS NOT NULL AND verified_by='f0000000-0000-0000-00
   'F: the transfer proof is stamped with the Finance Officer');
 SELECT ok((SELECT EXISTS (SELECT 1 FROM finance.receipts WHERE payment_id=(SELECT id FROM t_p_transfer))),
   'F: a verified transfer produces a receipt');
+
+-- ============================================================
+-- 16. PAYSTACK-SHAPED WEBHOOKS
+-- ============================================================
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000002', false, false);
+CREATE TEMP TABLE t_q_nested AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000002','f1111111-1111-1111-1111-111111111002','advanced') AS id;
+CREATE TEMP TABLE t_p_nested AS
+SELECT finance.checkout((SELECT id FROM t_q_nested)) AS id;
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT is(finance.process_payment_event(
+  'evt-f-nested','paystack',true,
+  jsonb_build_object('event','charge.success','data',jsonb_build_object(
+    'reference',(SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_nested)),
+    'amount',(SELECT amount_minor FROM finance.payments WHERE id=(SELECT id FROM t_p_nested)),
+    'currency','NGN','status','success'
+  ))
+), 'confirmed'::text,
+  'F: a Paystack-shaped webhook with a nested data object is processed');
+SELECT is((SELECT status FROM finance.payments WHERE id=(SELECT id FROM t_p_nested)), 'confirmed'::finance.payment_status,
+  'F: the nested webhook confirms the payment');
+SELECT is((SELECT payload->>'amount' FROM finance.payment_events WHERE event_id='evt-f-nested'),
+          (SELECT amount_minor::text FROM finance.payments WHERE id=(SELECT id FROM t_p_nested)),
+  'F: the sanitised event keeps the nested amount');
+SELECT is((SELECT payload ? 'data' FROM finance.payment_events WHERE event_id='evt-f-nested'), false,
+  'F: the raw nested payload is not stored');
+SELECT is((SELECT payload ?| ARRAY['card','authorization','cvv','pan'] FROM finance.payment_events WHERE event_id='evt-f-nested'), false,
+  'F: card data is stripped from a nested webhook');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000002', false, false);
+CREATE TEMP TABLE t_q_nested_bad AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000002','f1111111-1111-1111-1111-111111111002','intermediate') AS id;
+CREATE TEMP TABLE t_p_nested_bad AS
+SELECT finance.checkout((SELECT id FROM t_q_nested_bad)) AS id;
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT is(finance.process_payment_event(
+  'evt-f-nested-bad','paystack',true,
+  jsonb_build_object('event','charge.success','data',jsonb_build_object(
+    'reference',(SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_nested_bad)),
+    'amount',(SELECT amount_minor + 1 FROM finance.payments WHERE id=(SELECT id FROM t_p_nested_bad)),
+    'currency','NGN','status','success'
+  ))
+), 'amount_mismatch'::text,
+  'F: a nested webhook whose amount differs from the quote is rejected');
+SELECT is((SELECT status FROM finance.payments WHERE id=(SELECT id FROM t_p_nested_bad)), 'pending'::finance.payment_status,
+  'F: an amount mismatch leaves the payment pending');
+SELECT is((SELECT outcome FROM finance.payment_events WHERE event_id='evt-f-nested-bad'), 'amount_mismatch'::text,
+  'F: an amount mismatch is logged on the event');
+
+-- ============================================================
+-- 17. FIXED USD QUOTES CONVERT SCHOLARSHIPS AT THE MARKET RATE
+-- ============================================================
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+CREATE TEMP TABLE t_q_usd_award AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner',NULL,NULL,'USD') AS id;
+SELECT is((SELECT (lines->>'fixed_usd')::boolean FROM finance.quotes WHERE id=(SELECT id FROM t_q_usd_award)), true,
+  'F: the USD price stays fixed when a scholarship is applied');
+SELECT is((SELECT fx_rate FROM finance.quotes WHERE id=(SELECT id FROM t_q_usd_award)), finance.fx_rate('USD/NGN'),
+  'F: a fixed USD quote stores the market rate for reporting');
+SELECT is((SELECT scholarship_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_usd_award)),
+          round(4800000 / finance.fx_rate('USD/NGN'))::bigint,
+  'F: an NGN scholarship is converted into the quote currency');
+SELECT ok((SELECT total_minor > 0 AND total_minor < 6000 FROM finance.quotes WHERE id=(SELECT id FROM t_q_usd_award)),
+  'F: a scholarship does not wipe out a fixed USD fee through a one-to-one conversion');
+
+-- ============================================================
+-- 18. REPEAT FEE AND PROVISIONAL PREPAY CREDIT
+-- ============================================================
+CREATE TEMP TABLE t_run_repeat AS
+WITH ins AS (
+  INSERT INTO academic.level_runs (cohort_id, family_id, intake_id, level, starts_on, ends_on, status, kind)
+  VALUES ((SELECT id FROM t_cohort),(SELECT family_id FROM t_family),(SELECT id FROM t_intake),
+          'beginner',CURRENT_DATE+200,CURRENT_DATE+290,'planned','repeat')
+  RETURNING id
+) SELECT id FROM ins;
+INSERT INTO admissions.applications (id, applicant_id, family_id, level_run_id, entry_level, status, country_code)
+VALUES ('f1111111-1111-1111-1111-111111111004','f0000000-0000-0000-0000-000000000017',
+        (SELECT family_id FROM t_family),(SELECT id FROM t_run_repeat),'beginner','admitted','NG');
+INSERT INTO admissions.offers (application_id, applicant_id, expires_at, accepted_at, terms_version, weekly_effort_hours)
+VALUES ('f1111111-1111-1111-1111-111111111004','f0000000-0000-0000-0000-000000000017',
+        now()+interval '7 days',now(),'v1',10);
+INSERT INTO admissions.enrolments (student_id, application_id, offer_id, programme_id, family_id, level_run_id, first_installment_paid_at)
+VALUES ('f0000000-0000-0000-0000-000000000017','f1111111-1111-1111-1111-111111111004',
+        (SELECT id FROM admissions.offers WHERE application_id='f1111111-1111-1111-1111-111111111004'),
+        (SELECT programme_id FROM t_family),(SELECT family_id FROM t_family),(SELECT id FROM t_run_repeat),now());
+INSERT INTO academic.student_level_progress (student_id, programme_id, family_id, level, level_run_id, status, access, result)
+VALUES ('f0000000-0000-0000-0000-000000000017',(SELECT programme_id FROM t_family),
+        (SELECT family_id FROM t_family),'beginner',(SELECT id FROM t_run_repeat),'active','restricted','failed');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+CREATE TEMP TABLE t_repeat_credit AS
+SELECT finance.issue_credit('f0000000-0000-0000-0000-000000000017','provisional_prepay',1000000,'NGN','repeat-test',12) AS id;
+CREATE TEMP TABLE t_repeat_invoice AS
+SELECT finance.issue_repeat_invoice('f1111111-1111-1111-1111-111111111004','beginner',CURRENT_DATE+7) AS id;
+SELECT is((SELECT total_minor FROM finance.invoices WHERE id=(SELECT id FROM t_repeat_invoice)), 2500000::bigint,
+  'F: a repeat fee is 50% of the level fee');
+SELECT is((SELECT amount_paid_minor FROM finance.invoices WHERE id=(SELECT id FROM t_repeat_invoice)), 1000000::bigint,
+  'F: a provisional prepay credit is applied to the repeat invoice');
+SELECT is((SELECT status FROM finance.invoices WHERE id=(SELECT id FROM t_repeat_invoice)), 'part_paid'::finance.invoice_status,
+  'F: the repeat invoice records the part payment');
+SELECT is((SELECT lines_snapshot->>'repeat' FROM finance.invoices WHERE id=(SELECT id FROM t_repeat_invoice)), 'true',
+  'F: the repeat invoice is marked as a repeat');
+SELECT is((SELECT (lines_snapshot->>'repeat_fee_pct')::int FROM finance.invoices WHERE id=(SELECT id FROM t_repeat_invoice)), 50,
+  'F: the repeat invoice records the repeat percentage');
+SELECT is((SELECT status FROM finance.credits WHERE id=(SELECT id FROM t_repeat_credit)), 'applied'::finance.credit_status,
+  'F: the provisional prepay credit is consumed');
+SELECT is((SELECT applied_invoice_id FROM finance.credits WHERE id=(SELECT id FROM t_repeat_credit)), (SELECT id FROM t_repeat_invoice),
+  'F: the credit records the repeat invoice it paid');
+SELECT is(finance.issue_repeat_invoice('f1111111-1111-1111-1111-111111111004','beginner',CURRENT_DATE+7),
+          (SELECT id FROM t_repeat_invoice),
+  'F: issuing the same repeat invoice twice returns the same invoice');
+
+INSERT INTO finance.payments (invoice_id, payer_id, gateway, gateway_ref, amount_minor, currency, status, method, idempotency_key)
+VALUES ((SELECT id FROM t_repeat_invoice),'f0000000-0000-0000-0000-000000000017','paystack',
+        gen_random_uuid()::text,1500000,'NGN','pending','card','repeat-remainder');
+SELECT finance.confirm_payment(
+  (SELECT id FROM finance.payments WHERE idempotency_key='repeat-remainder'),
+  (SELECT gateway_ref FROM finance.payments WHERE idempotency_key='repeat-remainder'),
+  1500000,'NGN',1
+);
+SELECT is((SELECT status FROM finance.invoices WHERE id=(SELECT id FROM t_repeat_invoice)), 'paid'::finance.invoice_status,
+  'F: the remaining repeat fee can be paid');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000017', false, false);
+SELECT throws_ok($$ SELECT finance.issue_repeat_invoice('f1111111-1111-1111-1111-111111111004','beginner') $$,
+  'Only the Finance Officer issues a repeat invoice',
+  'F: a student cannot issue a repeat invoice');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT throws_ok($$ SELECT finance.issue_repeat_invoice('f1111111-1111-1111-1111-111111111001','beginner') $$,
+  'A repeat fee needs a failed attempt at this level',
+  'F: a repeat fee needs a failed attempt at the same level');
+
+-- ============================================================
+-- 19. COURSE BUILD FEE IS PAID ONCE
+-- ============================================================
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT is((SELECT count(*) FROM finance.run_costs
+           WHERE level_run_id=(SELECT id FROM t_run) AND item='build_fee'), 1::bigint,
+  'F: the first completed run pays the build fee once');
+SELECT is((SELECT amount_minor FROM finance.run_costs
+           WHERE level_run_id=(SELECT id FROM t_run) AND item='build_fee'), 5000000::bigint,
+  'F: the build fee is NGN 50,000');
+SELECT is((SELECT user_id FROM finance.run_costs
+           WHERE level_run_id=(SELECT id FROM t_run) AND item='build_fee'), 'f0000000-0000-0000-0000-000000000009'::uuid,
+  'F: the build fee is paid to the course owner');
+
+CREATE TEMP TABLE t_run_second AS
+WITH ins AS (
+  INSERT INTO academic.level_runs (cohort_id, family_id, intake_id, level, starts_on, ends_on, status, kind)
+  VALUES ((SELECT id FROM t_cohort),(SELECT family_id FROM t_family),(SELECT id FROM t_intake),
+          'intermediate',CURRENT_DATE+300,CURRENT_DATE+390,'planned','repeat')
+  RETURNING id
+) SELECT id FROM ins;
+INSERT INTO delivery.assignments (user_id, role, level_run_id, course_id, status, proposed_by, premium_pct, accepted_at, confirmed_at)
+VALUES ('f0000000-0000-0000-0000-000000000009','instructor',(SELECT id FROM t_run_second),(SELECT id FROM t_course),
+        'confirmed','00000000-0000-0000-0000-000000000001',0,now(),now());
+INSERT INTO assessment.level_results (student_id, level_run_id, result, band, final_at)
+VALUES ('f0000000-0000-0000-0000-000000000001',(SELECT id FROM t_run_second),'passed','pass',now());
+SELECT ok(finance.compute_run_cost((SELECT id FROM t_run_second)) > 0,
+  'F: the second run computes its pay');
+SELECT is((SELECT count(*) FROM finance.run_costs
+           WHERE level_run_id=(SELECT id FROM t_run_second) AND item='build_fee'), 0::bigint,
+  'F: the build fee is not paid again on a later run of the same course');
+
+-- ============================================================
+-- 20. FINANCE REPORTS FOR SM-H
+-- ============================================================
+SELECT ok((SELECT count(*) FROM api.report_finance_revenue_by_intake) > 0,
+  'F: revenue per intake is reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_repeat_revenue) > 0,
+  'F: repeat revenue is reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_refunds_by_basis) > 0,
+  'F: refunds by basis are reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_credits_outstanding) > 0,
+  'F: outstanding credits are reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_reconciliation_ageing) > 0,
+  'F: reconciliation ageing is reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_dispute_outcomes) > 0,
+  'F: dispute outcomes are reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_scholarship_spend) > 0,
+  'F: scholarship spend against the cap is reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_run_cost) > 0,
+  'F: cost per run is reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_run_margin) > 0,
+  'F: margin per run is reportable');
+SELECT ok((SELECT count(*) FROM api.report_finance_payout_totals) > 0,
+  'F: payout totals are reportable');
 
 SELECT * FROM finish();
 ROLLBACK;

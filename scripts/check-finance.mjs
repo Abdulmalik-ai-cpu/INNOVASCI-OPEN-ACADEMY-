@@ -2,7 +2,10 @@
 // SM-F guard: fees are data, payments are private, and money rules are enforced.
 import { readFileSync } from 'node:fs';
 
-const migration = readFileSync('supabase/migrations/0011_finance.sql', 'utf8');
+const migration = [
+  readFileSync('supabase/migrations/0011_finance.sql', 'utf8'),
+  readFileSync('supabase/migrations/0013_finance_completion.sql', 'utf8'),
+].join('\n');
 const seed = readFileSync('supabase/seed/0008_finance.sql', 'utf8');
 
 const requiredFunctions = [
@@ -23,8 +26,25 @@ const requiredFunctions = [
   /CREATE OR REPLACE FUNCTION finance\.verify_transfer_proof/,
   /CREATE OR REPLACE FUNCTION finance\.safe_event_payload/,
   /CREATE OR REPLACE FUNCTION finance\.dpo_read_payment/,
+  /CREATE OR REPLACE FUNCTION finance\.issue_repeat_invoice/,
 ];
 const missingFunctions = requiredFunctions.filter((re) => !re.test(migration));
+
+const requiredViews = [
+  'api.report_finance_revenue_by_intake',
+  'api.report_finance_repeat_revenue',
+  'api.report_finance_refunds_by_basis',
+  'api.report_finance_credits_outstanding',
+  'api.report_finance_reconciliation_ageing',
+  'api.report_finance_dispute_outcomes',
+  'api.report_finance_scholarship_spend',
+  'api.report_finance_run_cost',
+  'api.report_finance_run_margin',
+  'api.report_finance_payout_totals',
+];
+const missingViews = requiredViews.filter(
+  (view) => !new RegExp(`CREATE OR REPLACE VIEW ${view.replaceAll('.', '\\.')}\\b`).test(migration)
+);
 
 const requiredTables = [
   'fee_lines', 'fx_rates', 'quotes', 'price_locks', 'invoices', 'payments',
@@ -65,6 +85,7 @@ const missingSettings = requiredSettings.filter((key) => !seed.includes(`'${key}
 
 const problems = [];
 if (missingFunctions.length) problems.push(...missingFunctions.map((re) => `missing ${re}`));
+if (missingViews.length) problems.push(...missingViews.map((view) => `missing view ${view}`));
 if (missingTables.length) problems.push(...missingTables.map((t) => `missing table finance.${t}`));
 if (missingSettings.length) problems.push(...missingSettings.map((key) => `missing setting ${key}`));
 
@@ -91,6 +112,13 @@ if (!/CREATE OR REPLACE FUNCTION finance\.dpo_read_payment/.test(migration)) pro
 if (!/DPO_READ_PAYMENT/.test(migration)) problems.push('the DPO read must be audited');
 if (!/safe_event_payload\(p_payload\)/.test(migration)) problems.push('the raw gateway payload must be sanitised before storage');
 if (/VALUES \(p_gateway, p_event_id, p_signature_ok, p_payload, now\(\)\)/.test(migration)) problems.push('raw gateway payload reaches payment_events');
+if (!/amount_mismatch/.test(migration)) problems.push('a webhook amount mismatch is not rejected');
+if (!/v_data := COALESCE\(p_payload -> 'data', p_payload\)/.test(migration)) problems.push('Paystack nested data payloads are not read');
+if (!/v_fixed_usd/.test(migration)) problems.push('a fixed USD quote does not record its fixed-price flag');
+if (!/finance\.repeat\.fee_pct/.test(migration)) problems.push('the repeat fee percentage is not applied');
+if (!/'build_fee'/.test(migration)) problems.push('the course build fee is not in run costs');
+if (!/CREATE OR REPLACE VIEW reporting\.finance_revenue_by_intake/.test(migration)) problems.push('the reporting finance views are missing');
+if (!/GRANT SELECT ON api\.report_finance_revenue_by_intake TO authenticated/.test(migration)) problems.push('finance reports are not granted to staff');
 if (!/The same person cannot prepare and approve a payout batch/.test(migration)) problems.push('payout maker-checker is missing');
 if (!/platform\.gate_status\('L4'\)/.test(migration)) problems.push('payouts must be blocked before Gate L4');
 if (!/A fee change over/.test(migration)) problems.push('fee change approval is missing');
@@ -110,4 +138,4 @@ if (problems.length) {
   for (const p of problems) console.error(' - ' + p);
   process.exit(1);
 }
-console.log(`SM-F finance guard passed (${requiredTables.length} tables, ${requiredFunctions.length} functions, ${requiredSettings.length} settings).`);
+console.log(`SM-F finance guard passed (${requiredTables.length} tables, ${requiredFunctions.length} functions, ${requiredViews.length} report views, ${requiredSettings.length} settings).`);
