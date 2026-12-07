@@ -356,8 +356,10 @@ SELECT notice.approve_notice((SELECT id FROM t_notice_phase));
 SELECT pg_temp.as_user('cccccccc-cccc-cccc-cccc-cccccccccccc');
 UPDATE notice.notices SET starts_at = now() + interval '1 hour', ends_at = now() + interval '3 hours'
 WHERE id = (SELECT id FROM t_notice_phase);
-SELECT (notice.apply_phase_transitions()->>'published')::int AS published \gset
-SELECT is(:published, 1, 'AT-NF1.2: the scheduler publishes the notice at its lead time');
+CREATE TEMP TABLE t_published AS
+SELECT (notice.apply_phase_transitions()->>'published')::int AS published;
+SELECT is((SELECT published FROM t_published), 1,
+  'AT-NF1.2: the scheduler publishes the notice at its lead time');
 SELECT is((SELECT status::text FROM notice.notices WHERE id = (SELECT id FROM t_notice_phase)),
   'active', 'the notice becomes active automatically');
 SELECT is(notice.phase('planned_maintenance'::notice.kind, 'active'::notice.status,
