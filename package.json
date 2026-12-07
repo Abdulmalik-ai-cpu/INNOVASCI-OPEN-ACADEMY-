@@ -29,6 +29,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
     "check:format": "prettier --check \"**/*.{ts,tsx,json,md}\"",
     "check:finance": "node scripts/check-finance.mjs",
+    "check:notices": "node scripts/check-notices.mjs",
     "check:app-assets": "node scripts/check-app-assets.mjs"
   },
   "devDependencies": {
