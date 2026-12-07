@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const migration = [
   readFileSync('supabase/migrations/0011_finance.sql', 'utf8'),
-  readFileSync('supabase/migrations/0012_finance_completion.sql', 'utf8'),
+  readFileSync('supabase/migrations/0013_finance_completion.sql', 'utf8'),
 ].join('\n');
 const seed = readFileSync('supabase/seed/0008_finance.sql', 'utf8');
 

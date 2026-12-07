@@ -19,3 +19,7 @@ export * from './data-display/DataDisplayComponents';
 
 // Feedback
 export * from './feedback/FeedbackComponents';
+
+// Notice banner (Addendum 1)
+export * from './notice/NoticeStrip';
+export * from './notice/noticeUtils';

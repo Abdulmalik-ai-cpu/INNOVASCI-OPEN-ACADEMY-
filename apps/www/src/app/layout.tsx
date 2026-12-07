@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './styles/globals.css';
+import { NoticeStrip } from '@innovasci/ui';
 
 const basePath = '';
 
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Skip to main content
           </a>
         </header>
+        <NoticeStrip portal="www" component="public_site" />
         {children}
       </body>
     </html>

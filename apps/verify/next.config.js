@@ -1,12 +1,25 @@
 /** @type {import('next').NextConfig} */
+const basePath = '/verify';
+
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ['@innovasci/ui', '@innovasci/auth', '@innovasci/schema-types', '@innovasci/config'],
   experimental: {
     optimizePackageImports: ['@innovasci/ui'],
   },
-  basePath: '/verify',
-  assetPrefix: '/verify/',
+  basePath,
+  assetPrefix: `${basePath}/`,
+  // Standalone deployments open at the domain root, so send it to the app's basePath.
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: basePath,
+        basePath: false,
+        permanent: false,
+      },
+    ];
+  },
   images: {
     domains: ['localhost', 'innovasciopenacademy.com.ng'],
     remotePatterns: [

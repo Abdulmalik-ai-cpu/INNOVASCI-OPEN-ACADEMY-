@@ -46,5 +46,8 @@ jobs:
       - name: Communications guard
         run: node scripts/check-comms.mjs
 
+      - name: Notice banner guard
+        run: node scripts/check-notices.mjs
+
       - name: Migration manifest drift check
         run: node scripts/check-drift.mjs

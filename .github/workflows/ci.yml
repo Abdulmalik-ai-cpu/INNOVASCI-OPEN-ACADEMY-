@@ -175,6 +175,26 @@ jobs:
             fi
           done
 
+      - name: Check app root redirects
+        run: |
+          # Each app is deployed at its basePath but is opened at the domain root.
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000/")
+          if [ "$code" != "200" ]; then
+            echo "www root returned ${code}, expected 200"
+            exit 1
+          fi
+          for spec in 3001:/apply 3002:/learn 3003:/staff 3004:/verify; do
+            port=${spec%%:*}
+            path=${spec#*:}
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${port}/")
+            location=$(curl -s -o /dev/null -w '%{redirect_url}' "http://127.0.0.1:${port}/")
+            location_path=$(echo "$location" | sed 's#^[a-z]*://[^/]*##')
+            if [ "$code" != "307" ] || [ "$location_path" != "$path" ]; then
+              echo "Root on port ${port} returned ${code} -> ${location}, expected 307 -> ${path}"
+              exit 1
+            fi
+          done
+
       - name: Run axe accessibility tests
         run: |
           npx @axe-core/cli http://localhost:3000 --save --exit
