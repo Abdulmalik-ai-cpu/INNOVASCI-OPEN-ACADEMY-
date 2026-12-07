@@ -1,5 +1,1 @@
-import { redirect } from 'next/navigation';
-
-export default function StaffPage() {
-  redirect('/notices');
-}
+export { default } from './signin/page';
