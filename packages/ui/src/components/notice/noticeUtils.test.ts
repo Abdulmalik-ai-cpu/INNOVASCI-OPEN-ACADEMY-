@@ -5,6 +5,7 @@ import {
   checksumInput,
   derivePhase,
   formatLocal,
+  normaliseFeed,
   isDismissiblePhase,
   mergeNotices,
   noticeFingerprint,
@@ -81,6 +82,14 @@ describe('fingerprint and checksum', () => {
     expect(noticeFingerprint(base, 'upcoming')).toBe(
       '11111111-1111-1111-1111-111111111111|1|planned_maintenance|upcoming|Planned maintenance tonight.|Save your work.|2027-01-06T22:00:00Z|2027-01-06T23:00:00Z'
     );
+  });
+
+  it('unwraps a PostgREST row or array before verifying', () => {
+    const feed = { version: 1, checksum: 'abc', notices: [] };
+    expect(normaliseFeed(feed)).toEqual(feed);
+    expect(normaliseFeed([{ feed }])).toEqual(feed);
+    expect(normaliseFeed({ feed })).toEqual(feed);
+    expect(normaliseFeed([{ feed: { notices: [] } }])).toBeNull();
   });
 
   it('verifies a feed checksum and rejects a tampered one', async () => {

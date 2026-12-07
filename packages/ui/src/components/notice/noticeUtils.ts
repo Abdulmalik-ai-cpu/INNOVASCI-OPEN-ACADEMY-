@@ -153,6 +153,15 @@ export async function sha256Hex(text: string): Promise<string> {
     .join('');
 }
 
+export function normaliseFeed(raw: unknown): NoticeFeed | null {
+  if (Array.isArray(raw)) return raw.length > 0 ? normaliseFeed(raw[0]) : null;
+  if (!raw || typeof raw !== 'object') return null;
+  const record = raw as Record<string, unknown>;
+  if ('feed' in record) return normaliseFeed(record.feed);
+  const feed = raw as NoticeFeed;
+  return Array.isArray(feed.notices) && typeof feed.checksum === 'string' ? feed : null;
+}
+
 export async function verifyFeed(feed: NoticeFeed): Promise<boolean> {
   if (!feed || !Array.isArray(feed.notices) || typeof feed.checksum !== 'string') return false;
   const computed = await sha256Hex(checksumInput(feed.notices));

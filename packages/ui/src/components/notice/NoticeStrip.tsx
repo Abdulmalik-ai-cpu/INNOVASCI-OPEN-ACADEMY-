@@ -25,6 +25,7 @@ import {
   matchesComponent,
   matchesPortal,
   mergeNotices,
+  normaliseFeed,
   noticeKey,
   orderNotices,
   verifyFeed,
@@ -165,11 +166,15 @@ export function NoticeStrip({
     noticesRef.current = notices;
   }, [notices]);
 
+  const supabaseBase =
+    typeof process !== 'undefined'
+      ? process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '')
+      : undefined;
   const resolvedFeedUrl =
     feedUrl ??
-    (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_NOTICE_FEED_URL : undefined);
-  const resolvedApiUrl =
-    apiUrl ?? (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_URL : undefined);
+    (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_NOTICE_FEED_URL : undefined) ??
+    (supabaseBase ? `${supabaseBase}/rest/v1/public_notice_feed?select=feed` : undefined);
+  const resolvedApiUrl = apiUrl ?? supabaseBase;
   const resolvedApiKey =
     apiKey ??
     (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined);
@@ -208,13 +213,17 @@ export function NoticeStrip({
       if (resolvedFeedUrl) {
         try {
           const headers: Record<string, string> = { Accept: 'application/json' };
+          if (resolvedApiKey) {
+            headers.apikey = resolvedApiKey;
+            headers.Authorization = `Bearer ${resolvedApiKey}`;
+          }
           if (etagRef.current) headers['If-None-Match'] = etagRef.current;
           const response = await fetch(resolvedFeedUrl, { headers, cache: 'no-store' });
           if (response.status === 304) {
             gotSomething = true;
           } else if (response.ok) {
-            const feed = (await response.json()) as NoticeFeed;
-            if (!(await verifyFeed(feed))) {
+            const feed = normaliseFeed(await response.json());
+            if (!feed || !(await verifyFeed(feed))) {
               throw new Error('notice feed checksum mismatch');
             }
             feedRef.current = feed;
