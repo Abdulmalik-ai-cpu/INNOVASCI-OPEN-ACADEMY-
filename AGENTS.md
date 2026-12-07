@@ -4,15 +4,15 @@
 
 - pnpm monorepo: Next.js apps under `apps/`, shared packages under `packages/`.
 - Supabase (Postgres 17, Auth, Edge Functions) + Vercel.
-- Database schemas: `core`, `org`, `academic`, `platform`, `delivery`, `assessment`. The exposed API schema is `api` only.
+- Database schemas: `core`, `org`, `academic`, `admissions`, `finance`, `platform`, `delivery`, `assessment`.  The exposed API schema is `api` only.
 
 ## Database
 
-- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0010_communications_alumni.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`.
-- Seed: `supabase/seed/seed.sql` (synthetic founder and settings), then `supabase/seed/0002_catalogue.sql` (3 domains, 33 families, 99 levels, intakes, 13-week calendar, nearest-family map), `supabase/seed/0003_admissions.sql` (admissions thresholds and public webinars), `supabase/seed/0004_delivery.sql` (delivery settings and the load-test record), `supabase/seed/0005_assessment.sql` (assessment settings), `supabase/seed/0006_credentials.sql` (signatories, stamps, templates), and `supabase/seed/0007_comms.sql` (notification templates, comms settings, KPI targets, data keys, wellbeing resources).
-- `supabase/config.toml` sets `[db.seed].sql_paths`; `npx supabase db reset` applies all five seed files.
+- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0011_finance.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`; SM-F lives in `0011_finance.sql`.
+- Seed: `supabase/seed/seed.sql` (synthetic founder and settings), then `supabase/seed/0002_catalogue.sql` (3 domains, 33 families, 99 levels, intakes, 13-week calendar, nearest-family map), `supabase/seed/0003_admissions.sql` (admissions thresholds and public webinars), `supabase/seed/0004_delivery.sql` (delivery settings and the load-test record), `supabase/seed/0005_assessment.sql` (assessment settings), `supabase/seed/0006_credentials.sql` (signatories, stamps, templates), `supabase/seed/0007_comms.sql` (notification templates, comms settings, KPI targets, data keys, wellbeing resources), and `supabase/seed/0008_finance.sql` (fees, rate card, consumer rules and finance thresholds).
+- `supabase/config.toml` sets `[db.seed].sql_paths`; `npx supabase db reset` applies all eight seed files.
 - Audit triggers call `core.audit()` with `auth.uid()`. Seed scripts that insert audited rows must set `request.jwt.claim.sub` and `request.jwt.claim.role` transaction-locally.
-- pgTAP suites live in `supabase/tests/pgtap/`; run with `npx supabase db test` or `psql -f` against a seeded database. `06_delivery_test.sql` covers SM-D, `07_assessment_test.sql` covers SM-E, `08_credentials_test.sql` covers SM-G, and `09_communications_test.sql` covers SM-H.
+- pgTAP suites live in `supabase/tests/pgtap/`; run with `npx supabase db test` or `psql -f` against a seeded database. `06_delivery_test.sql` covers SM-D, `07_assessment_test.sql` covers SM-E, `08_credentials_test.sql` covers SM-G, and `09_communications_test.sql` covers SM-H, and `10_finance_test.sql` covers SM-F.
 
 ## Guards
 

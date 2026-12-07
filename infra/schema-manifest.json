@@ -8,5 +8,6 @@
   "0007_learning_delivery.sql": "e21fcf15bfde7f4a77a1d31c31c2673eb8cb7ef17af94d5760d14ce42e5dd48f",
   "0008_assessment.sql": "e366f9f5b8756dc3b5024a36ce1a27645e7e0481024987b965c35e1689144ed5",
   "0009_credentials_documents.sql": "03011c2da96dcb5c3ded14b40d09ae72f45b92f318d90378d491f746ee4a7826",
-  "0010_communications_alumni.sql": "76a1f600619c822086eede09b35de99aee2f1ab954e3af4554c4e7dd07891976"
+  "0010_communications_alumni.sql": "76a1f600619c822086eede09b35de99aee2f1ab954e3af4554c4e7dd07891976",
+  "0011_finance.sql": "f01a7131e312bb578a0cdb4c3470717c5ecef53b10d189f65dec38f4678d8e06"
 }
