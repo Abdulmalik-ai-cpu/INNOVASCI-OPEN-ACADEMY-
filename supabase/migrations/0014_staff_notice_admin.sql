@@ -107,7 +107,7 @@ AS $$
 DECLARE
   v_user uuid := notice.require_admin_reader();
   v_approvers jsonb := COALESCE(
-    platform.settings_get('notice.approvers'),
+    NULLIF(platform.settings_get('notice.approvers'), 'null'::jsonb),
     '["AcademicDirector","Registrar","FinanceOfficer","AdmissionOfficer"]'::jsonb
   );
   v_is_approver boolean := false;
@@ -167,7 +167,7 @@ BEGIN
       WHERE w.status IN ('draft', 'approved')
     ), '[]'::jsonb),
     'settings', jsonb_build_object(
-      'labels', COALESCE(platform.settings_get('notice.labels'), '{}'::jsonb),
+      'labels', COALESCE(NULLIF(platform.settings_get('notice.labels'), 'null'::jsonb), '{}'::jsonb),
       'lead_time_hours_planned_maintenance', platform.setting_int('notice.lead_time_hours.planned_maintenance', 72),
       'disruption_update_minutes', platform.setting_int('notice.disruption_update_minutes', 30),
       'approvers', v_approvers,
