@@ -44,3 +44,4 @@
 - Refunds pay the longer of the Academy band and the buyer-country minimum; postponement, consolidation, duplicate and dispute refunds pay 100% within ten working days.
 - A student who moves to a cheaper family never pays more; the difference becomes a credit.
 - Payouts need final results, Gate L4, a separate preparer and approver, and a statement for every line.
+- An app with a `basePath` redirects `/` to that basePath, so standalone deployments do not 404 at the domain root.
