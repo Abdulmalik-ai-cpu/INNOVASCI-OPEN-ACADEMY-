@@ -64,10 +64,10 @@ The browser never sees the Paystack secret key and never posts a webhook. Card d
 | Promotions plus scholarships cap at 100%; over 20% needs approval; referral does not stack            | `finance.quote()`, `finance.activate_promo_code()`                                          | Section 8                                      |
 | Payout needs separate preparer and approver, Gate L4 and a statement per line                         | `finance.build_payout_batch()`, `finance.approve_payout_batch()`                            | Section 9                                      |
 | Invoice and receipt numbers are gap-free under concurrency                                            | `finance.next_document_number()`                                                            | Section 10 and `check-finance-concurrency.mjs` |
-| Daily reconciliation raises a case; a lost dispute restricts only after 7 days                        | `finance.daily_reconcile()`, `finance.job_apply_dispute_restrictions()`                     | Sections 11 and 12                             |
-| Sponsor sees only consenting results; group rates at 5 and 10 seats                                   | `finance.sponsor_results()`, `finance.group_rate_pct()`                                     | Section 14                                     |
+| Daily reconciliation raises a case; a lost dispute restricts only after 7 days                        | `finance.daily_reconcile()`, `finance.job_apply_dispute_restrictions()`                     | Section 11                                     |
+| Sponsor sees only consenting results; group rates at 5 and 10 seats                                   | `finance.sponsor_results()`, `finance.group_rate_pct()`                                     | Section 12                                     |
 | Instructor, mentor and moderator pay matches the rate card, light mode, shared groups and premium cap | `finance.rate_for()`, `finance.compute_run_cost()`                                          | Sections 13 and 19                             |
-| Only Finance reads payments; a DPO reads only inside an open case                                     | RLS policies, `finance.dpo_read_payment()`                                                  | Sections 13 and 14                             |
+| Only Finance reads payments; a DPO reads only inside an open case                                     | RLS policies, `finance.dpo_read_payment()`                                                  | Section 13                                     |
 
 ## Operational notes
 
