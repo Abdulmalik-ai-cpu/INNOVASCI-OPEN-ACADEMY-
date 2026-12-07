@@ -34,6 +34,7 @@ ENV NODE_ENV=production
 COPY --from=base /app/apps/staff/.next ./.next
 COPY --from=base /app/apps/staff/package.json ./package.json
 COPY --from=base /app/apps/staff/next.config.js ./next.config.js
+COPY --from=base /app/apps/staff/public ./public
 COPY --from=base /app/node_modules ./node_modules
 
 EXPOSE 3000

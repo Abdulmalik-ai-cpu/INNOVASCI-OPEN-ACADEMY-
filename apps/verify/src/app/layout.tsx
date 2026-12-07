@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import './styles/globals.css';
 
+const basePath = '/verify';
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.innovasciopenacademy.com.ng'),
   title: {
     default: 'InnovaSci Open Academy',
     template: '%s | InnovaSci Open Academy',
@@ -22,13 +25,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_NG',
-    url: 'https://www.innovasciopenacademy.com.ng',
+    url: basePath || '/',
     siteName: 'InnovaSci Open Academy',
     title: 'InnovaSci Open Academy',
     description: 'Professional career programmes in computational sciences.',
     images: [
       {
-        url: '/og-image.png',
+        url: `${basePath}/og-image.png`,
         width: 1200,
         height: 630,
         alt: 'InnovaSci Open Academy',
@@ -39,7 +42,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'InnovaSci Open Academy',
     description: 'Professional career programmes in computational sciences.',
-    images: ['/og-image.png'],
+    images: [`${basePath}/og-image.png`],
   },
   verification: {
     google: 'google-site-verification-code',
@@ -57,11 +60,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/icon-blue-32.png" sizes="32x32" type="image/png" />
-        <link rel="icon" href="/icon-blue-192.png" sizes="192x192" type="image/png" />
-        <link rel="apple-touch-icon" href="/icon-blue-180.png" />
-        <link rel="manifest" href="/manifest.json" />
+        <link rel="icon" href={`${basePath}/favicon.ico`} sizes="any" />
+        <link rel="icon" href={`${basePath}/icon-blue-32.png`} sizes="32x32" type="image/png" />
+        <link rel="icon" href={`${basePath}/icon-blue-192.png`} sizes="192x192" type="image/png" />
+        <link rel="apple-touch-icon" href={`${basePath}/icon-blue-180.png`} />
+        <link rel="manifest" href={`${basePath}/manifest.json`} />
       </head>
       <body className="antialiased min-h-screen bg-white text-dark-navy">
         <header>

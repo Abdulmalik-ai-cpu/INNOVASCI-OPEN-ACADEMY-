@@ -39,6 +39,9 @@ jobs:
       - name: Run typecheck
         run: pnpm typecheck
 
+      - name: Check app public assets
+        run: pnpm check:app-assets
+
       - name: Check formatting
         run: pnpm check:format
 
