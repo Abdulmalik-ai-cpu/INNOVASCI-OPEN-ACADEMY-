@@ -61,7 +61,11 @@ describe('notice phase', () => {
 
 describe('ordering and merging', () => {
   it('puts an open disruption first', () => {
-    const disruption: NoticeItem = { ...base, id: '22222222-2222-2222-2222-222222222222', kind: 'disruption' };
+    const disruption: NoticeItem = {
+      ...base,
+      id: '22222222-2222-2222-2222-222222222222',
+      kind: 'disruption',
+    };
     const ordered = orderNotices([base, disruption], at('2027-01-06T22:10:00Z'));
     expect(ordered[0].kind).toBe('disruption');
   });
@@ -89,7 +93,9 @@ describe('fingerprint and checksum', () => {
       notices: [base],
     };
     await expect(verifyFeed(feed)).resolves.toBe(true);
-    await expect(verifyFeed({ ...feed, notices: [{ ...base, strip_text: 'tampered' }] })).resolves.toBe(false);
+    await expect(
+      verifyFeed({ ...feed, notices: [{ ...base, strip_text: 'tampered' }] })
+    ).resolves.toBe(false);
   });
 });
 

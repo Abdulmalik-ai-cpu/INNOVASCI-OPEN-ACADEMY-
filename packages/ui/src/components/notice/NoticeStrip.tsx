@@ -122,7 +122,7 @@ function readStorage(key: string, session: boolean): string[] {
   try {
     const raw = (session ? window.sessionStorage : window.localStorage).getItem(key);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((v) => typeof v === 'string') : [];
+    return Array.isArray(parsed) ? parsed.filter(v => typeof v === 'string') : [];
   } catch {
     return [];
   }
@@ -166,11 +166,13 @@ export function NoticeStrip({
   }, [notices]);
 
   const resolvedFeedUrl =
-    feedUrl ?? (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_NOTICE_FEED_URL : undefined);
+    feedUrl ??
+    (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_NOTICE_FEED_URL : undefined);
   const resolvedApiUrl =
     apiUrl ?? (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_URL : undefined);
   const resolvedApiKey =
-    apiKey ?? (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined);
+    apiKey ??
+    (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined);
 
   React.useEffect(() => {
     setDismissed(readStorage(signedIn ? LOCAL_DISMISS_KEY : SESSION_DISMISS_KEY, !signedIn));
@@ -180,7 +182,7 @@ export function NoticeStrip({
       if (!raw) return;
       const cached = JSON.parse(raw) as { notices?: NoticeItem[]; checked_at?: string };
       if (Array.isArray(cached.notices) && cached.notices.length > 0) {
-        setNotices((current) => (current.length > 0 ? current : cached.notices ?? []));
+        setNotices(current => (current.length > 0 ? current : (cached.notices ?? [])));
         if (cached.checked_at) setLastChecked(new Date(cached.checked_at));
       }
     } catch {
@@ -191,7 +193,8 @@ export function NoticeStrip({
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
     let cancelled = false;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
     const saveData = Boolean(connection?.saveData);
     setDataSaver(saveData);
 
@@ -217,13 +220,16 @@ export function NoticeStrip({
             feedRef.current = feed;
             etagRef.current = response.headers.get('ETag');
             if (!cancelled) {
-              setNotices((current) => mergeNotices(feed.notices ?? [], current));
+              setNotices(current => mergeNotices(feed.notices ?? [], current));
               setLastChecked(new Date());
               setOffline(false);
               try {
                 window.localStorage.setItem(
                   CACHE_KEY,
-                  JSON.stringify({ notices: feed.notices ?? [], checked_at: new Date().toISOString() })
+                  JSON.stringify({
+                    notices: feed.notices ?? [],
+                    checked_at: new Date().toISOString(),
+                  })
                 );
               } catch {
                 /* ignore quota errors */
@@ -238,19 +244,24 @@ export function NoticeStrip({
 
       if (resolvedApiUrl && signedIn) {
         try {
-          const response = await fetch(`${resolvedApiUrl.replace(/\/$/, '')}/rest/v1/rpc/my_notices`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              ...(resolvedApiKey ? { apikey: resolvedApiKey, Authorization: `Bearer ${resolvedApiKey}` } : {}),
-            },
-            body: JSON.stringify({ p_portal: portal, p_component: component }),
-            cache: 'no-store',
-          });
+          const response = await fetch(
+            `${resolvedApiUrl.replace(/\/$/, '')}/rest/v1/rpc/my_notices`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(resolvedApiKey
+                  ? { apikey: resolvedApiKey, Authorization: `Bearer ${resolvedApiKey}` }
+                  : {}),
+              },
+              body: JSON.stringify({ p_portal: portal, p_component: component }),
+              cache: 'no-store',
+            }
+          );
           if (response.ok) {
             const mine = (await response.json()) as NoticeItem[];
             if (!cancelled && Array.isArray(mine)) {
-              setNotices((current) => mergeNotices(mine, current));
+              setNotices(current => mergeNotices(mine, current));
               setLastChecked(new Date());
               setOffline(false);
             }
@@ -301,7 +312,7 @@ export function NoticeStrip({
 
   const clock = now ?? new Date();
   const visible = orderNotices(
-    notices.filter((notice) => {
+    notices.filter(notice => {
       if (!isLive(notice, clock)) return false;
       if (!matchesPortal(notice, portal)) return false;
       if (!matchesComponent(notice, component)) return false;
@@ -327,9 +338,19 @@ export function NoticeStrip({
           fontFamily: 'Inter, system-ui, sans-serif',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: spacing[2], maxWidth: '1200px', margin: '0 auto' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: spacing[2],
+            maxWidth: '1200px',
+            margin: '0 auto',
+          }}
+        >
           <Icon name="info" />
-          <span style={{ fontSize: compact ? '0.8125rem' : '0.875rem' }}>{DEFAULT_OFFLINE_MESSAGE}</span>
+          <span style={{ fontSize: compact ? '0.8125rem' : '0.875rem' }}>
+            {DEFAULT_OFFLINE_MESSAGE}
+          </span>
         </div>
       </section>
     );
@@ -340,7 +361,8 @@ export function NoticeStrip({
   const tone = toneFor(primary, primaryPhase);
   const local = formatLocal(primary.starts_at);
   const others = visible.slice(1);
-  const assertive = primary.kind === 'disruption' && (primaryPhase === 'open' || primaryPhase === 'update');
+  const assertive =
+    primary.kind === 'disruption' && (primaryPhase === 'open' || primaryPhase === 'update');
 
   const buttonStyle: React.CSSProperties = {
     background: 'transparent',
@@ -375,7 +397,9 @@ export function NoticeStrip({
         <span style={{ display: 'inline-flex', color: itemTone.iconColor }} aria-hidden="true">
           <Icon name={itemTone.icon} size={compact ? 16 : 18} />
         </span>
-        <strong style={{ fontSize: '0.8125rem', letterSpacing: '0.02em', textTransform: 'uppercase' }}>
+        <strong
+          style={{ fontSize: '0.8125rem', letterSpacing: '0.02em', textTransform: 'uppercase' }}
+        >
           {notice.label}
         </strong>
         <span style={{ fontSize: compact ? '0.8125rem' : '0.9375rem', flex: '1 1 240px' }}>
@@ -407,11 +431,22 @@ export function NoticeStrip({
         boxSizing: 'border-box',
       }}
     >
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: spacing[2], maxWidth: '1200px', margin: '0 auto' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: spacing[2],
+          maxWidth: '1200px',
+          margin: '0 auto',
+        }}
+      >
         <span style={{ display: 'inline-flex', color: tone.iconColor }} aria-hidden="true">
           <Icon name={tone.icon} size={compact ? 16 : 18} />
         </span>
-        <strong style={{ fontSize: '0.8125rem', letterSpacing: '0.02em', textTransform: 'uppercase' }}>
+        <strong
+          style={{ fontSize: '0.8125rem', letterSpacing: '0.02em', textTransform: 'uppercase' }}
+        >
           {primary.label}
         </strong>
         <span style={{ fontSize: compact ? '0.8125rem' : '0.9375rem', flex: '1 1 240px' }}>
@@ -429,7 +464,7 @@ export function NoticeStrip({
             type="button"
             style={buttonStyle}
             aria-expanded={expanded}
-            onClick={() => setExpanded((value) => !value)}
+            onClick={() => setExpanded(value => !value)}
           >
             {expanded ? 'Hide details' : 'Details'}
           </button>
@@ -440,9 +475,11 @@ export function NoticeStrip({
             type="button"
             style={buttonStyle}
             aria-expanded={showAll}
-            onClick={() => setShowAll((value) => !value)}
+            onClick={() => setShowAll(value => !value)}
           >
-            {showAll ? 'Show fewer notices' : `${others.length} more notice${others.length === 1 ? '' : 's'}`}
+            {showAll
+              ? 'Show fewer notices'
+              : `${others.length} more notice${others.length === 1 ? '' : 's'}`}
           </button>
         ) : null}
 
@@ -469,13 +506,19 @@ export function NoticeStrip({
             lineHeight: 1.5,
           }}
         >
-          {primary.detail_text ? <p style={{ margin: `0 0 ${spacing[2]} 0` }}>{primary.detail_text}</p> : null}
+          {primary.detail_text ? (
+            <p style={{ margin: `0 0 ${spacing[2]} 0` }}>{primary.detail_text}</p>
+          ) : null}
           {primary.external_service_note ? (
             <p style={{ margin: `0 0 ${spacing[2]} 0` }}>{primary.external_service_note}</p>
           ) : null}
-          {primary.resolved_text ? <p style={{ margin: `0 0 ${spacing[2]} 0` }}>{primary.resolved_text}</p> : null}
+          {primary.resolved_text ? (
+            <p style={{ margin: `0 0 ${spacing[2]} 0` }}>{primary.resolved_text}</p>
+          ) : null}
           {primary.next_update_at ? (
-            <p style={{ margin: `0 0 ${spacing[2]} 0` }}>Next update: {formatLocal(primary.next_update_at).text}</p>
+            <p style={{ margin: `0 0 ${spacing[2]} 0` }}>
+              Next update: {formatLocal(primary.next_update_at).text}
+            </p>
           ) : null}
           <p style={{ margin: 0 }}>
             Starts {formatUtc(primary.starts_at)} UTC

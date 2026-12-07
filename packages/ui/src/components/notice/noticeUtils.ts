@@ -54,7 +54,12 @@ export const DEFAULT_OFFLINE_MESSAGE =
 
 export function derivePhase(notice: NoticeItem, now: Date = new Date()): NoticePhase {
   const status = notice.phase;
-  if (status === 'draft' || status === 'pending_approval' || status === 'expired' || status === 'cancelled') {
+  if (
+    status === 'draft' ||
+    status === 'pending_approval' ||
+    status === 'expired' ||
+    status === 'cancelled'
+  ) {
     return status;
   }
   if (status === 'resolved') return 'resolved';
@@ -114,7 +119,10 @@ export function isoSeconds(value: string | null | undefined): string {
 }
 
 /** Must match notice.fingerprint() exactly (NF6.7). */
-export function noticeFingerprint(notice: NoticeItem, phase: NoticePhase = derivePhase(notice)): string {
+export function noticeFingerprint(
+  notice: NoticeItem,
+  phase: NoticePhase = derivePhase(notice)
+): string {
   return [
     notice.id,
     String(notice.revision),
@@ -130,7 +138,7 @@ export function noticeFingerprint(notice: NoticeItem, phase: NoticePhase = deriv
 export function checksumInput(notices: NoticeItem[]): string {
   return [...notices]
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-    .map((n) => noticeFingerprint(n))
+    .map(n => noticeFingerprint(n))
     .join('\n');
 }
 
@@ -141,7 +149,7 @@ export async function sha256Hex(text: string): Promise<string> {
   const bytes = new TextEncoder().encode(text);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
+    .map(b => b.toString(16).padStart(2, '0'))
     .join('');
 }
 

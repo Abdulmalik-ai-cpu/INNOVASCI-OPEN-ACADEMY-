@@ -52,7 +52,9 @@ describe('NoticeStrip', () => {
     render(<NoticeStrip portal="www" />);
     await waitFor(() =>
       expect(
-        screen.getByText("We cannot reach the Academy's servers. Check your connection, then try again.")
+        screen.getByText(
+          "We cannot reach the Academy's servers. Check your connection, then try again."
+        )
       ).toBeInTheDocument()
     );
   });
