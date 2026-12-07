@@ -374,8 +374,10 @@ SELECT is(notice.phase('planned_maintenance'::notice.kind, 'active'::notice.stat
 
 UPDATE notice.notices SET starts_at = now() - interval '1 hour', ends_at = now() + interval '1 hour'
 WHERE id = (SELECT id FROM t_notice_phase);
-SELECT (notice.apply_phase_transitions()->>'phase_changes')::int AS changes \gset
-SELECT is(:changes, 1, 'the scheduler records the upcoming to in-progress phase change');
+CREATE TEMP TABLE t_phase_changes AS
+SELECT (notice.apply_phase_transitions()->>'phase_changes')::int AS changes;
+SELECT is((SELECT changes FROM t_phase_changes), 1,
+  'the scheduler records the upcoming to in-progress phase change');
 SELECT is(notice.phase(n.kind, n.status, n.starts_at, n.ends_at, n.next_update_at, n.resolved_at, n.cancelled_at),
   'in_progress', 'the published notice is now in progress')
 FROM notice.notices n WHERE n.id = (SELECT id FROM t_notice_phase);
