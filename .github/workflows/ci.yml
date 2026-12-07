@@ -42,6 +42,9 @@ jobs:
       - name: Check app public assets
         run: pnpm check:app-assets
 
+      - name: Check finance guard
+        run: pnpm check:finance
+
       - name: Check formatting
         run: pnpm check:format
 
@@ -93,6 +96,9 @@ jobs:
 
       - name: Run pgTAP tests
         run: supabase test db
+
+      - name: Check finance numbering under concurrency
+        run: node scripts/check-finance-concurrency.mjs
 
   # Unit tests
   unit-tests:

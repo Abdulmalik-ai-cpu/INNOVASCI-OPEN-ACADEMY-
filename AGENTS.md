@@ -8,7 +8,7 @@
 
 ## Database
 
-- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0011_finance.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`; SM-F lives in `0011_finance.sql`.
+- Migrations: `supabase/migrations/0001_core_foundation.sql` through `0012_finance_completion.sql`. SM-D lives in `0007_learning_delivery.sql`; SM-E lives in `0008_assessment.sql`; SM-G lives in `0009_credentials_documents.sql`; SM-H lives in `0010_communications_alumni.sql`; SM-F lives in `0011_finance.sql` and `0012_finance_completion.sql`.
 - Seed: `supabase/seed/seed.sql` (synthetic founder and settings), then `supabase/seed/0002_catalogue.sql` (3 domains, 33 families, 99 levels, intakes, 13-week calendar, nearest-family map), `supabase/seed/0003_admissions.sql` (admissions thresholds and public webinars), `supabase/seed/0004_delivery.sql` (delivery settings and the load-test record), `supabase/seed/0005_assessment.sql` (assessment settings), `supabase/seed/0006_credentials.sql` (signatories, stamps, templates), `supabase/seed/0007_comms.sql` (notification templates, comms settings, KPI targets, data keys, wellbeing resources), and `supabase/seed/0008_finance.sql` (fee schedule, FX, rate card, gateway and scholarship catalogue).
 - `supabase/config.toml` sets `[db.seed].sql_paths`; `npx supabase db reset` applies all eight seed files.
 - Audit triggers call `core.audit()` with `auth.uid()`. Seed scripts that insert audited rows must set `request.jwt.claim.sub` and `request.jwt.claim.role` transaction-locally.
@@ -24,7 +24,8 @@
 - `node scripts/check-admissions.mjs` — SM-C tables are row-gated, the browser surface is `api` only, and admissions thresholds are seeded.
 - `node scripts/check-credentials.mjs` — SM-G documents verify by reference only, never by name, and no private key is stored.
 - `node scripts/check-comms.mjs` — every email and SMS goes through `platform.outbox`; no group sends directly.
-- `node scripts/check-finance.mjs` — SM-F fees are data, payments are Finance-only, card data is never stored, sponsor links and transfer proofs are capability-checked, refunds and payouts are gated.
+- `node scripts/check-finance.mjs` — SM-F fees are data, payments are Finance-only, card data is never stored, sponsor links and transfer proofs are capability-checked, refunds and payouts are gated, repeat fees and build fees are present, and the SM-H finance reports exist.
+- `node scripts/check-finance-concurrency.mjs` — 16 concurrent database sessions get unique, gap-free finance numbers.
 - After changing migrations: `node scripts/check-drift.mjs --update`.
 
 ## Rules that shape the code
@@ -44,3 +45,8 @@
 - Refunds pay the longer of the Academy band and the buyer-country minimum; postponement, consolidation, duplicate and dispute refunds pay 100% within ten working days.
 - A student who moves to a cheaper family never pays more; the difference becomes a credit.
 - Payouts need final results, Gate L4, a separate preparer and approver, and a statement for every line.
+- A repeat of a failed level pays `finance.repeat.fee_pct` of the level fee; a `provisional_prepay` credit is applied to the repeat invoice.
+- The course build fee is paid once, to the course owner, on the first completed run of a course.
+- Paystack sends `charge.success` with a nested `data` object; the adapter must read it, reject amount or currency mismatches, and store only sanitised fields.
+- SM-H reads finance through the `api.report_finance_*` views. The views are `security_invoker`, so RLS remains the row gate.
+- The SM-F architecture and acceptance traceability live in `docs/architecture/sm-f-finance.md`; operations follow `docs/runbooks/finance.md`.
