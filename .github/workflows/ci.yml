@@ -207,6 +207,9 @@ jobs:
     name: Security Scan
     runs-on: ubuntu-latest
     needs: lint-and-typecheck
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
