@@ -1,718 +1,830 @@
--- pgTAP tests for SM-F: fees, quotes, payments, refunds, credits,
--- scholarships, promotions, reconciliation and payouts.
--- Run after migrations and the catalogue seed.
+-- pgTAP tests for SM-F: fees as data, quotes, invoices, Paystack payments,
+-- receipts, refunds, credits, scholarships, promotions, cost register, payouts,
+-- reconciliation, RLS and the DPO logged read.
 BEGIN;
-
 SELECT no_plan();
 
--- ============================================================
--- FIXTURES
--- ============================================================
-CREATE OR REPLACE FUNCTION pg_temp.as_user(
-  p_user uuid,
-  p_staff boolean DEFAULT false,
-  p_mfa boolean DEFAULT false
-)
-RETURNS void
-LANGUAGE plpgsql
-AS $$
+CREATE OR REPLACE FUNCTION pg_temp.as_user(p_user uuid, p_staff boolean DEFAULT false, p_mfa boolean DEFAULT false)
+RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
-  PERFORM set_config('request.jwt.claim.sub', COALESCE(p_user::text, ''), true);
-  PERFORM set_config(
-    'request.jwt.claims',
-    jsonb_build_object(
-      'sub', p_user,
-      'staff', p_staff,
-      'mfa_verified', p_mfa,
-      'aal', CASE WHEN p_mfa THEN 'aal2' ELSE 'aal1' END,
-      'amr', CASE WHEN p_mfa THEN '{"webauthn"}'::text[] ELSE '{}'::text[] END
-    )::text,
-    true
-  );
+  PERFORM set_config('request.jwt.claim.sub', p_user::text, true);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object(
+    'sub', p_user, 'staff', p_staff, 'mfa_verified', p_mfa,
+    'aal', CASE WHEN p_mfa THEN 'aal2' ELSE 'aal1' END,
+    'amr', CASE WHEN p_mfa THEN '{"webauthn"}'::text[] ELSE '{}'::text[] END
+  )::text, true);
 END;
 $$;
 
-SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001', true, true);
-
-CREATE TEMP TABLE f_fam AS
-SELECT f.id AS family_id, p.id AS programme_id
-FROM org.programme_families f
-JOIN org.programmes p ON p.family_id = f.id
-WHERE f.code = 'CLS-01';
-
-CREATE TEMP TABLE f_intake AS
-WITH ins AS (
-  INSERT INTO academic.intakes (label, starts_on, status)
-  VALUES ('SM-F Test Intake', CURRENT_DATE + 60, 'open')
-  RETURNING id
-)
-SELECT id FROM ins;
-
-CREATE TEMP TABLE f_cohort AS
-WITH ins AS (
-  INSERT INTO academic.cohorts (programme_id, intake_id, status)
-  SELECT (SELECT programme_id FROM f_fam), (SELECT id FROM f_intake), 'active'
-  RETURNING id
-)
-SELECT id FROM ins;
-
-CREATE TEMP TABLE f_run AS
-WITH ins AS (
-  INSERT INTO academic.level_runs (cohort_id, family_id, intake_id, level, starts_on, kind)
-  SELECT (SELECT id FROM f_cohort), (SELECT family_id FROM f_fam), (SELECT id FROM f_intake),
-         'beginner', CURRENT_DATE + 30, 'new_beginner'
-  RETURNING id
-)
-SELECT id FROM ins;
-
-INSERT INTO auth.users (id, email, email_confirmed_at, raw_user_meta_data, raw_app_meta_data, created_at, updated_at)
+INSERT INTO auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 VALUES
-  ('f1111111-1111-1111-1111-111111111111', 'f-student1@test.local', now(), '{"legal_name":"Finance Student One"}', '{}', now(), now()),
-  ('f2222222-2222-2222-2222-222222222222', 'f-student2@test.local', now(), '{"legal_name":"Finance Student Two"}', '{}', now(), now()),
-  ('f3333333-3333-3333-3333-333333333333', 'f-finance@test.local', now(), '{"legal_name":"Finance Officer","is_staff":true}', '{}', now(), now()),
-  ('f4444444-4444-4444-4444-444444444444', 'f-director@test.local', now(), '{"legal_name":"Academic Director","is_staff":true}', '{}', now(), now()),
-  ('f5555555-5555-5555-5555-555555555555', 'f-dpo@test.local', now(), '{"legal_name":"DPO","is_staff":true}', '{}', now(), now()),
-  ('f6666666-6666-6666-6666-666666666666', 'f-instructor@test.local', now(), '{"legal_name":"Instructor","is_staff":true}', '{}', now(), now()),
-  ('f7777777-7777-7777-7777-777777777777', 'f-mentor@test.local', now(), '{"legal_name":"Mentor","is_staff":true}', '{}', now(), now()),
-  ('f8888888-8888-8888-8888-888888888888', 'f-moderator@test.local', now(), '{"legal_name":"Moderator","is_staff":true}', '{}', now(), now()),
-  ('f9999999-9999-9999-9999-999999999999', 'f-sponsor@test.local', now(), '{"legal_name":"Sponsor Partner"}', '{}', now(), now());
+  ('f0000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-student1@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-student2@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-finance@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-ad1@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-ad2@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000006','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-admission@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000007','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-pl@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000008','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-dpo@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000009','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-instructor@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000010','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-mentor@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-marker@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000012','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-moderator@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000013','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-sponsor@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000014','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-other@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000015','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-registrar@example.test',now(),'{}','{}'),
+  ('f0000000-0000-0000-0000-000000000016','00000000-0000-0000-0000-000000000000','authenticated','authenticated','f-dual@example.test',now(),'{}','{}')
+ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO core.profiles (user_id, legal_name, kind, country_code) VALUES
-  ('f1111111-1111-1111-1111-111111111111', 'Finance Student One', 'student', 'NG'),
-  ('f2222222-2222-2222-2222-222222222222', 'Finance Student Two', 'student', 'NG')
+INSERT INTO core.profiles (user_id, legal_name, display_name, kind, status, country_code)
+VALUES
+  ('f0000000-0000-0000-0000-000000000001','Fiona Student','Fiona Student','student','active','NG'),
+  ('f0000000-0000-0000-0000-000000000002','Felix Student','Felix Student','student','active','GB'),
+  ('f0000000-0000-0000-0000-000000000003','Femi Finance','Femi Finance','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000004','Ada Director','Ada Director','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000005','Ade Director','Ade Director','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000006','Amina Admissions','Amina Admissions','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000007','Pita Lead','Pita Lead','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000008','Dapo DPO','Dapo DPO','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000009','Ivan Instructor','Ivan Instructor','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000010','Mina Mentor','Mina Mentor','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000011','Mark Marker','Mark Marker','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000012','Modu Moderator','Modu Moderator','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000013','Sade Sponsor','Sade Sponsor','partner','active','NG'),
+  ('f0000000-0000-0000-0000-000000000014','Ola Other','Ola Other','student','active','NG'),
+  ('f0000000-0000-0000-0000-000000000015','Rita Registrar','Rita Registrar','staff','active','NG'),
+  ('f0000000-0000-0000-0000-000000000016','Dara Dual','Dara Dual','staff','active','NG')
 ON CONFLICT (user_id) DO NOTHING;
 
-INSERT INTO core.role_assignments (user_id, role_type, org_unit_type, org_unit_id, assigned_by, status)
+SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001', true, true);
+INSERT INTO core.staff_accounts (user_id, status, mfa_enrolled_at, webauthn_enrolled_at)
+SELECT u, 'active', now(), now()
+FROM unnest(ARRAY[
+  'f0000000-0000-0000-0000-000000000003'::uuid,
+  'f0000000-0000-0000-0000-000000000004'::uuid,
+  'f0000000-0000-0000-0000-000000000005'::uuid,
+  'f0000000-0000-0000-0000-000000000006'::uuid,
+  'f0000000-0000-0000-0000-000000000007'::uuid,
+  'f0000000-0000-0000-0000-000000000008'::uuid,
+  'f0000000-0000-0000-0000-000000000009'::uuid,
+  'f0000000-0000-0000-0000-000000000010'::uuid,
+  'f0000000-0000-0000-0000-000000000011'::uuid,
+  'f0000000-0000-0000-0000-000000000012'::uuid,
+  'f0000000-0000-0000-0000-000000000015'::uuid,
+  'f0000000-0000-0000-0000-000000000016'::uuid
+]) u
+ON CONFLICT (user_id) DO NOTHING;
+
+CREATE TEMP TABLE t_family AS
+SELECT f.id AS family_id, p.id AS programme_id, f.code AS family_code, f.domain_id
+FROM org.programme_families f JOIN org.programmes p ON p.family_id = f.id
+WHERE f.code = 'CLS-01';
+CREATE TEMP TABLE t_family2 AS
+SELECT f.id AS family_id, p.id AS programme_id, f.code AS family_code, f.domain_id
+FROM org.programme_families f JOIN org.programmes p ON p.family_id = f.id
+WHERE f.code = 'CLS-02';
+
+INSERT INTO core.role_assignments (user_id, role_type, org_unit_type, org_unit_id, scope_start_date, scope_end_date, assigned_by)
 VALUES
-  ('f3333333-3333-3333-3333-333333333333', 'FinanceOfficer', NULL, NULL, '00000000-0000-0000-0000-000000000001', 'active'),
-  ('f4444444-4444-4444-4444-444444444444', 'AcademicDirector', NULL, NULL, '00000000-0000-0000-0000-000000000001', 'active'),
-  ('f5555555-5555-5555-5555-555555555555', 'DataProtectionOfficer', NULL, NULL, '00000000-0000-0000-0000-000000000001', 'active')
+  ('f0000000-0000-0000-0000-000000000003','FinanceOfficer',NULL,NULL,CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000004','AcademicDirector',NULL,NULL,CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000005','AcademicDirector',NULL,NULL,CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000006','AdmissionOfficer',NULL,NULL,CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000007','ProgrammeLead','ProgrammeFamily',(SELECT family_id FROM t_family),CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000008','DataProtectionOfficer',NULL,NULL,CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000009','Instructor',NULL,NULL,CURRENT_DATE,CURRENT_DATE+365,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000010','MentorTA',NULL,NULL,CURRENT_DATE,CURRENT_DATE+365,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000011','Instructor',NULL,NULL,CURRENT_DATE,CURRENT_DATE+365,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000012','AssociateModerator',NULL,NULL,CURRENT_DATE,CURRENT_DATE+365,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000015','Registrar',NULL,NULL,CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000016','FinanceOfficer',NULL,NULL,CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000016','AcademicDirector',NULL,NULL,CURRENT_DATE,NULL,'00000000-0000-0000-0000-000000000001')
 ON CONFLICT DO NOTHING;
 
-CREATE TEMP TABLE f_app AS
+CREATE TEMP TABLE t_intake AS SELECT id FROM academic.intakes ORDER BY starts_on LIMIT 1;
+CREATE TEMP TABLE t_cohort AS
 WITH ins AS (
-  INSERT INTO admissions.applications (applicant_id, family_id, level_run_id, entry_level, status)
-  SELECT 'f1111111-1111-1111-1111-111111111111', (SELECT family_id FROM f_fam),
-         (SELECT id FROM f_run), 'beginner', 'admitted'
+  INSERT INTO academic.cohorts (programme_id, intake_id, status)
+  VALUES ((SELECT programme_id FROM t_family),(SELECT id FROM t_intake),'active')
   RETURNING id
-)
-SELECT id FROM ins;
-
-CREATE TEMP TABLE f_offer AS
+) SELECT id FROM ins;
+CREATE TEMP TABLE t_run AS
 WITH ins AS (
-  INSERT INTO admissions.offers (
-    application_id, applicant_id, expires_at, terms_version, weekly_effort_hours, accepted_at
-  )
-  SELECT (SELECT id FROM f_app), 'f1111111-1111-1111-1111-111111111111',
-         now() + interval '30 days', 'v1', 10, now()
+  INSERT INTO academic.level_runs (cohort_id, family_id, intake_id, level, starts_on, ends_on, status, kind)
+  VALUES ((SELECT id FROM t_cohort),(SELECT family_id FROM t_family),(SELECT id FROM t_intake),'beginner',CURRENT_DATE+30,CURRENT_DATE+120,'planned','new_beginner')
   RETURNING id
-)
-SELECT id FROM ins;
-
-CREATE TEMP TABLE f_enrol AS
+) SELECT id FROM ins;
+CREATE TEMP TABLE t_run_past AS
 WITH ins AS (
-  INSERT INTO admissions.enrolments (
-    student_id, application_id, offer_id, programme_id, family_id, level_run_id,
-    first_installment_paid_at
-  )
-  SELECT 'f1111111-1111-1111-1111-111111111111', (SELECT id FROM f_app),
-         (SELECT id FROM f_offer), (SELECT programme_id FROM f_fam),
-         (SELECT family_id FROM f_fam), (SELECT id FROM f_run), now()
+  INSERT INTO academic.level_runs (cohort_id, family_id, intake_id, level, starts_on, ends_on, status, kind)
+  VALUES ((SELECT id FROM t_cohort),(SELECT family_id FROM t_family),(SELECT id FROM t_intake),'beginner',CURRENT_DATE-1,CURRENT_DATE+90,'planned','new_beginner')
   RETURNING id
-)
-SELECT id FROM ins;
+) SELECT id FROM ins;
+CREATE TEMP TABLE t_course AS
+WITH ins AS (
+  INSERT INTO delivery.courses (code, title, hours, owner_id, domain_id)
+  VALUES ('F-B1','Finance test course',10,'f0000000-0000-0000-0000-000000000004',(SELECT domain_id FROM t_family))
+  RETURNING id
+) SELECT id FROM ins;
 
-INSERT INTO finance.fee_lines (scope_type, scope_id, level, currency, amount_minor, version, created_by, reason)
+INSERT INTO admissions.applications (id, applicant_id, family_id, level_run_id, entry_level, status, country_code)
 VALUES
-  (NULL, NULL, 'beginner', 'NGN', 5000000, 1, '00000000-0000-0000-0000-000000000001', 'SM-F seed'),
-  (NULL, NULL, 'intermediate', 'NGN', 5000000, 1, '00000000-0000-0000-0000-000000000001', 'SM-F seed'),
-  (NULL, NULL, 'advanced', 'NGN', 5000000, 1, '00000000-0000-0000-0000-000000000001', 'SM-F seed'),
-  (NULL, NULL, 'beginner', 'USD', 6000, 1, '00000000-0000-0000-0000-000000000001', 'SM-F seed'),
-  (NULL, NULL, 'intermediate', 'USD', 6000, 1, '00000000-0000-0000-0000-000000000001', 'SM-F seed'),
-  (NULL, NULL, 'advanced', 'USD', 6000, 1, '00000000-0000-0000-0000-000000000001', 'SM-F seed')
-ON CONFLICT (scope_type, scope_id, level, currency, version) DO NOTHING;
+  ('f1111111-1111-1111-1111-111111111001','f0000000-0000-0000-0000-000000000001',(SELECT family_id FROM t_family),(SELECT id FROM t_run),'beginner','admitted','NG'),
+  ('f1111111-1111-1111-1111-111111111002','f0000000-0000-0000-0000-000000000002',(SELECT family_id FROM t_family),(SELECT id FROM t_run_past),'beginner','admitted','GB');
 
-INSERT INTO finance.fx_rates (pair, rate, set_by)
-VALUES ('USDNGN', 1500, '00000000-0000-0000-0000-000000000001');
-
-INSERT INTO finance.consumer_rules (country_code, cooling_off_days, refund_min_pct)
-VALUES ('GB', 14, 14), ('NG', 14, 0)
-ON CONFLICT (country_code) DO NOTHING;
-
-DELETE FROM finance.rate_card;
-INSERT INTO finance.rate_card (role, item, amount_minor, per_student_minor, light_flat_minor)
+INSERT INTO admissions.offers (application_id, applicant_id, expires_at, accepted_at, terms_version, weekly_effort_hours)
 VALUES
-  ('instructor', 'course', 5000000, 100000, 3000000),
-  ('mentor', 'section', 3500000, 100000, NULL),
-  ('associate_moderator', 'remark', 200000, 0, NULL),
-  ('build_fee', 'course', 5000000, 0, NULL);
+  ('f1111111-1111-1111-1111-111111111001','f0000000-0000-0000-0000-000000000001',now()+interval '7 days',now(),'v1',10),
+  ('f1111111-1111-1111-1111-111111111002','f0000000-0000-0000-0000-000000000002',now()+interval '7 days',now(),'v1',10);
 
-UPDATE platform.gates
-SET passed_at = now(), passed_by = '00000000-0000-0000-0000-000000000001'
-WHERE gate IN ('L2', 'L4');
+INSERT INTO admissions.enrolments (student_id, application_id, offer_id, programme_id, family_id, level_run_id, first_installment_paid_at)
+VALUES
+  ('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001',
+   (SELECT id FROM admissions.offers WHERE application_id='f1111111-1111-1111-1111-111111111001'),
+   (SELECT programme_id FROM t_family),(SELECT family_id FROM t_family),(SELECT id FROM t_run),now()),
+  ('f0000000-0000-0000-0000-000000000002','f1111111-1111-1111-1111-111111111002',
+   (SELECT id FROM admissions.offers WHERE application_id='f1111111-1111-1111-1111-111111111002'),
+   (SELECT programme_id FROM t_family),(SELECT family_id FROM t_family),(SELECT id FROM t_run_past),now());
 
--- ============================================================
--- 1. NO CARD DATA
--- ============================================================
-SELECT is(
-  (SELECT count(*) FROM information_schema.columns
-   WHERE table_schema = 'finance'
-     AND column_name ~* '(card|pan|cvv|cvc|expiry)'),
-  0::bigint,
-  'no finance table stores a card number or card security code'
-);
+INSERT INTO academic.student_level_progress (student_id, programme_id, family_id, level, level_run_id, status, access)
+VALUES
+  ('f0000000-0000-0000-0000-000000000001',(SELECT programme_id FROM t_family),(SELECT family_id FROM t_family),'beginner',(SELECT id FROM t_run),'active','restricted'),
+  ('f0000000-0000-0000-0000-000000000002',(SELECT programme_id FROM t_family),(SELECT family_id FROM t_family),'beginner',(SELECT id FROM t_run_past),'active','restricted');
+UPDATE academic.student_level_progress SET result='passed'
+WHERE student_id='f0000000-0000-0000-0000-000000000001' AND level='beginner';
+UPDATE academic.student_level_progress SET result='passed'
+WHERE student_id='f0000000-0000-0000-0000-000000000002' AND level='beginner';
+INSERT INTO academic.student_level_progress (student_id, programme_id, family_id, level, level_run_id, status, access)
+VALUES
+  ('f0000000-0000-0000-0000-000000000001',(SELECT programme_id FROM t_family),(SELECT family_id FROM t_family),'intermediate',(SELECT id FROM t_run),'active','restricted');
 
--- ============================================================
--- 2. CHECKOUT AMOUNT, CURRENCY AND STORED FX
--- ============================================================
-CREATE TEMP TABLE f_q_ngn AS
-SELECT finance.quote(
-  'f1111111-1111-1111-1111-111111111111', NULL, 'beginner', NULL, NULL, 'NGN'
-) AS id;
-
-SELECT is(
-  (SELECT total_minor FROM finance.quotes WHERE id = (SELECT id FROM f_q_ngn)),
-  5000000::bigint,
-  'the NGN quote equals the fee line'
-);
-SELECT is(
-  (SELECT fx_rate_used FROM finance.quotes WHERE id = (SELECT id FROM f_q_ngn)),
-  1::numeric,
-  'the NGN quote stores a rate of 1'
-);
-
-CREATE TEMP TABLE f_p_ngn AS
-SELECT finance.create_checkout((SELECT id FROM f_q_ngn)) AS id;
-
-SELECT is(
-  (SELECT p.amount_minor FROM finance.payments p WHERE p.id = (SELECT id FROM f_p_ngn)),
-  (SELECT q.total_minor FROM finance.quotes q WHERE q.id = (SELECT id FROM f_q_ngn)),
-  'the checkout amount equals the quoted amount'
-);
-SELECT is(
-  (SELECT p.fx_rate_used FROM finance.payments p WHERE p.id = (SELECT id FROM f_p_ngn)),
-  (SELECT q.fx_rate_used FROM finance.quotes q WHERE q.id = (SELECT id FROM f_q_ngn)),
-  'the payment stores the quote fx rate'
-);
-
-CREATE TEMP TABLE f_q_usd AS
-SELECT finance.quote(
-  'f1111111-1111-1111-1111-111111111111', NULL, 'beginner', NULL, NULL, 'USD'
-) AS id;
-
-SELECT is(
-  (SELECT total_minor FROM finance.quotes WHERE id = (SELECT id FROM f_q_usd)),
-  6000::bigint,
-  'the USD quote uses the fixed USD fee line'
-);
-SELECT throws_ok(
-  $$SELECT finance.quote('f1111111-1111-1111-1111-111111111111', NULL, 'beginner', NULL, NULL, 'EUR')$$,
-  NULL, NULL,
-  'a currency other than NGN or USD cannot be quoted'
-);
+SELECT is((SELECT count(*) FROM finance.price_locks), 6::bigint,
+  'F: admission finalisation locks the three level fees for each student');
 
 -- ============================================================
--- 3. WEBHOOK REPLAY, BAD SIGNATURE AND POLL
+-- 1. CARD DATA NEVER LANDS IN THE DATABASE
 -- ============================================================
-SELECT ok(
-  finance.process_payment_event(
-    'evt-fin-1', (SELECT id FROM f_p_ngn), true, '{"status":"success"}'::jsonb
-  ),
-  'a valid webhook event is processed'
-);
-SELECT is(
-  (SELECT status FROM finance.payments WHERE id = (SELECT id FROM f_p_ngn)),
-  'confirmed'::finance.payment_status,
-  'the payment is confirmed'
-);
-SELECT ok(
-  NOT finance.process_payment_event(
-    'evt-fin-1', (SELECT id FROM f_p_ngn), true, '{"status":"success"}'::jsonb
-  ),
-  'a replayed event changes nothing'
-);
-SELECT is(
-  (SELECT count(*) FROM finance.payment_events WHERE event_id = 'evt-fin-1'),
-  1::bigint,
-  'a replayed event is stored only once'
-);
-
-CREATE TEMP TABLE f_inv_receipt AS
-SELECT finance.issue_invoice(
-  (SELECT id FROM f_enrol), 'beginner', 1, (SELECT id FROM f_q_ngn), CURRENT_DATE + 7
-) AS id;
-
-CREATE TEMP TABLE f_p_receipt AS
-WITH ins AS (
-  INSERT INTO finance.payments (invoice_id, gateway, gateway_ref, amount_minor, currency, status)
-  VALUES ((SELECT id FROM f_inv_receipt), 'paystack', 'ref:receipt', 5000000, 'NGN', 'pending')
-  RETURNING id
-)
-SELECT id FROM ins;
-
-SELECT ok(
-  finance.process_payment_event('evt-receipt-1', (SELECT id FROM f_p_receipt), true, '{"status":"success"}'::jsonb),
-  'a confirmed invoice payment is processed'
-);
-SELECT is(
-  (SELECT count(*) FROM finance.receipts WHERE payment_id = (SELECT id FROM f_p_receipt)),
-  1::bigint,
-  'a confirmed invoice payment creates one receipt'
-);
-SELECT ok(
-  NOT finance.process_payment_event('evt-receipt-1', (SELECT id FROM f_p_receipt), true, '{"status":"success"}'::jsonb),
-  'a replayed invoice event changes nothing'
-);
-SELECT is(
-  (SELECT count(*) FROM finance.receipts WHERE payment_id = (SELECT id FROM f_p_receipt)),
-  1::bigint,
-  'a replayed event does not create a second receipt'
-);
-
-CREATE TEMP TABLE f_p_bad AS
-SELECT finance.create_checkout(
-  finance.quote('f1111111-1111-1111-1111-111111111111', NULL, 'beginner', NULL, NULL, 'NGN')
-) AS id;
-
-SELECT ok(
-  NOT finance.process_payment_event(
-    'evt-bad-1', (SELECT id FROM f_p_bad), false, '{"status":"success"}'::jsonb
-  ),
-  'a bad signature is rejected'
-);
-SELECT is(
-  (SELECT status FROM finance.payments WHERE id = (SELECT id FROM f_p_bad)),
-  'pending'::finance.payment_status,
-  'a bad signature does not change the payment'
-);
-SELECT is(
-  (SELECT count(*) FROM finance.payment_events
-   WHERE event_id = 'evt-bad-1' AND signature_ok = false),
-  1::bigint,
-  'a bad signature is logged'
-);
-
-CREATE TEMP TABLE f_p_poll AS
-SELECT finance.create_checkout(
-  finance.quote('f1111111-1111-1111-1111-111111111111', NULL, 'beginner', NULL, NULL, 'NGN')
-) AS id;
-
-UPDATE finance.payments
-SET created_at = now() - interval '20 minutes'
-WHERE id = (SELECT id FROM f_p_poll);
-
-SELECT ok(finance.poll_pending_payments() >= 1, 'the poll recovers a missed webhook');
-SELECT is(
-  (SELECT status FROM finance.payments WHERE id = (SELECT id FROM f_p_poll)),
-  'confirmed'::finance.payment_status,
-  'the polled payment is confirmed'
-);
+SELECT is_empty($$
+  SELECT table_schema || '.' || table_name || '.' || column_name
+  FROM information_schema.columns
+  WHERE table_schema = 'finance'
+    AND column_name ~* '(card_number|card_no|pan|cvv|cvc|card_security)'
+$$, 'F: no card number, PAN or CVV column exists in the finance schema');
 
 -- ============================================================
--- 4. FEE CHANGE APPROVAL AND INVOICE IMMUTABILITY
+-- 2. QUOTE, CHECKOUT, FX AND CHARGE CURRENCY
 -- ============================================================
-CREATE TEMP TABLE f_inv AS
-SELECT finance.issue_invoice(
-  (SELECT id FROM f_enrol), 'beginner', 1, (SELECT id FROM f_q_ngn), CURRENT_DATE + 7
-) AS id;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+CREATE TEMP TABLE t_q_ngn AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner') AS id;
+SELECT is((SELECT total_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_ngn)), 5000000::bigint,
+  'F: the Academy-wide naira fee is NGN 50,000 per level');
+SELECT is((SELECT fx_rate FROM finance.quotes WHERE id=(SELECT id FROM t_q_ngn)), 1::numeric,
+  'F: a naira quote stores a rate of 1');
+CREATE TEMP TABLE t_p_ngn AS
+SELECT finance.checkout((SELECT id FROM t_q_ngn)) AS id;
+SELECT is((SELECT amount_minor FROM finance.payments WHERE id=(SELECT id FROM t_p_ngn)),
+          (SELECT total_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_ngn)),
+  'F: the amount shown at checkout equals the amount stored on the payment');
+SELECT is((SELECT fx_rate_used FROM finance.payments WHERE id=(SELECT id FROM t_p_ngn)),
+          (SELECT fx_rate FROM finance.quotes WHERE id=(SELECT id FROM t_q_ngn)),
+  'F: the payment stores the quote exchange rate');
 
-SELECT throws_ok(
-  $$INSERT INTO finance.fee_lines (scope_type, scope_id, level, currency, amount_minor, version, created_by, effective_from)
-    VALUES (NULL, NULL, 'beginner', 'NGN', 7000000, 2, '00000000-0000-0000-0000-000000000001', now() + interval '10 years')$$,
-  NULL, NULL,
-  'a fee change above 20 percent without Academic Director approval is refused'
-);
+CREATE TEMP TABLE t_q_usd AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner',NULL,NULL,'USD') AS id;
+SELECT is((SELECT total_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_usd)), 6000::bigint,
+  'F: a fixed USD price of 60 per level applies where it is set');
+SELECT is((SELECT (lines->>'fixed_usd')::boolean FROM finance.quotes WHERE id=(SELECT id FROM t_q_usd)), true,
+  'F: the quote records that the USD price is fixed, not converted');
+CREATE TEMP TABLE t_p_usd AS
+SELECT finance.checkout((SELECT id FROM t_q_usd)) AS id;
+SELECT is((SELECT currency FROM finance.payments WHERE id=(SELECT id FROM t_p_usd)), 'USD'::char(3),
+  'F: a USD quote is charged in USD');
 
-SELECT lives_ok(
-  $$INSERT INTO finance.fee_lines (scope_type, scope_id, level, currency, amount_minor, version, created_by, approved_by, effective_from)
-    VALUES (NULL, NULL, 'beginner', 'NGN', 7000000, 2, '00000000-0000-0000-0000-000000000001',
-            'f4444444-4444-4444-4444-444444444444', now() + interval '10 years')$$,
-  'an approved fee change is accepted'
-);
+CREATE TEMP TABLE t_q_eur AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner',NULL,NULL,'EUR') AS id;
+SELECT is((SELECT indicative FROM finance.quotes WHERE id=(SELECT id FROM t_q_eur)), true,
+  'F: a currency other than NGN or USD is marked indicative');
+SELECT throws_ok(format('SELECT finance.checkout(%L)', (SELECT id FROM t_q_eur)),
+  'The gateway charges in NGN or USD only; EUR is indicative',
+  'F: a currency other than NGN or USD cannot be charged');
 
-SELECT is(
-  (SELECT (lines_snapshot ->> 'base_minor')::bigint FROM finance.invoices WHERE id = (SELECT id FROM f_inv)),
-  5000000::bigint,
-  'an existing invoice keeps its original fee snapshot'
-);
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT throws_ok(format('SELECT finance.confirm_payment(%L, %L, %s, %L, 1)',
+                        (SELECT id FROM t_p_usd),
+                        (SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_usd)),
+                        (SELECT amount_minor + 1 FROM finance.payments WHERE id=(SELECT id FROM t_p_usd)),
+                        'USD'),
+  'The charged amount does not match the quoted amount',
+  'F: a charge that differs from the quoted amount is refused');
+
+-- ============================================================
+-- 3. WEBHOOK REPLAY, DUPLICATE, POLL AND BAD SIGNATURE
+-- ============================================================
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT is(finance.process_payment_event(
+  'evt-f-001','paystack',true,
+  jsonb_build_object('reference',(SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_ngn)),
+                     'amount',5000000,'currency','NGN')), 'confirmed'::text,
+  'F: a signed Paystack event confirms the payment');
+SELECT is((SELECT amount_paid_minor FROM finance.invoices WHERE id=(SELECT invoice_id FROM finance.payments WHERE id=(SELECT id FROM t_p_ngn))),
+          5000000::bigint, 'F: a confirmed payment marks the invoice paid');
+SELECT is((SELECT count(*) FROM finance.receipts), 1::bigint,
+  'F: a confirmed payment produces one receipt');
+SELECT is(finance.process_payment_event(
+  'evt-f-001','paystack',true,
+  jsonb_build_object('reference',(SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_ngn)),
+                     'amount',5000000,'currency','NGN')), 'duplicate'::text,
+  'F: a replayed event id changes nothing');
+SELECT is(finance.process_payment_event(
+  'evt-f-002','paystack',true,
+  jsonb_build_object('reference',(SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_ngn)),
+                     'amount',5000000,'currency','NGN')), 'already_processed'::text,
+  'F: a duplicate reference with a new event id changes nothing');
+SELECT is((SELECT count(*) FROM finance.receipts), 1::bigint,
+  'F: replay and duplicate do not create a second receipt');
+
+CREATE TEMP TABLE t_q_bad AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner') AS id;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+CREATE TEMP TABLE t_p_bad AS
+SELECT finance.checkout((SELECT id FROM t_q_bad)) AS id;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT is(finance.process_payment_event('evt-f-bad','paystack',false,
+  jsonb_build_object('reference',(SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_bad)))), 'rejected'::text,
+  'F: a bad signature is rejected');
+SELECT is((SELECT status FROM finance.payments WHERE id=(SELECT id FROM t_p_bad)), 'pending'::finance.payment_status,
+  'F: a bad signature leaves the payment pending');
+SELECT is((SELECT signature_ok FROM finance.payment_events WHERE event_id='evt-f-bad'), false,
+  'F: a bad signature is logged with signature_ok false');
+SELECT is((SELECT payload ?| ARRAY['card','authorization','cvv','pan','data'] FROM finance.payment_events LIMIT 1), false,
+  'F: no card data or raw gateway payload is stored');
+SELECT is(finance.setting_int('finance.payment.poll_minutes', 0), 15,
+  'F: the payment poll runs every 15 minutes');
+SELECT is(finance.paystack_poll((SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_bad))), 'confirmed'::text,
+  'F: the 15-minute poll recovers a missed webhook');
+SELECT ok((SELECT last_polled_at IS NOT NULL FROM finance.payments WHERE id=(SELECT id FROM t_p_bad)),
+  'F: the poll records when the payment was checked');
+
+-- ============================================================
+-- 4. FEE CHANGES DO NOT ALTER EXISTING INVOICES OR LOCKS
+-- ============================================================
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+CREATE TEMP TABLE t_q_adv AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','advanced') AS id;
+CREATE TEMP TABLE t_inv_adv AS
+SELECT finance.issue_invoice((SELECT id FROM t_q_adv), 1, CURRENT_DATE) AS id;
+SELECT is((SELECT total_minor FROM finance.invoices WHERE id=(SELECT id FROM t_inv_adv)), 5000000::bigint,
+  'F: the existing advanced invoice uses the current fee version');
+SELECT throws_ok($$
+  SELECT finance.create_fee_line('academy',NULL,'advanced','NGN',6500000,now(),'raise')
+$$, 'A fee change over 20 percent needs Academic Director approval',
+  'F: a fee change over 20% without the Academic Director is refused');
+SELECT ok(finance.create_fee_line('academy',NULL,'advanced','NGN',5500000,now(),'ten percent') IS NOT NULL,
+  'F: a fee change of 10% is allowed');
+SELECT is((SELECT total_minor FROM finance.invoices WHERE id=(SELECT id FROM t_inv_adv)), 5000000::bigint,
+  'F: a later fee line never alters an existing invoice');
+SELECT is((SELECT amount_minor FROM finance.price_locks
+           WHERE enrolment_id=(SELECT id FROM admissions.enrolments WHERE application_id='f1111111-1111-1111-1111-111111111001')
+             AND level='advanced'), 5000000::bigint,
+  'F: a later fee line never alters a locked admission');
+SELECT ok(finance.create_fee_line('academy',NULL,'advanced','NGN',7000000,now(),'raise approved','f0000000-0000-0000-0000-000000000004') IS NOT NULL,
+  'F: a fee change over 20% takes effect with Academic Director approval');
 
 -- ============================================================
 -- 5. ACCESS, REMINDERS AND RESTRICTION
 -- ============================================================
-SELECT is(finance.reminder_stage((SELECT id FROM f_inv)), 7, 'a reminder is due at 7 days');
+SELECT is((SELECT access FROM academic.student_level_progress
+           WHERE student_id='f0000000-0000-0000-0000-000000000001' AND level='beginner'), 'fee_cleared'::academic.access_state,
+  'F: paying a level instalment clears access to that level');
+SELECT is((SELECT access FROM academic.student_level_progress
+           WHERE student_id='f0000000-0000-0000-0000-000000000001' AND level='intermediate'), 'restricted'::academic.access_state,
+  'F: the next level stays restricted until its instalment is paid');
 
-UPDATE finance.invoices SET due_on = CURRENT_DATE + 3 WHERE id = (SELECT id FROM f_inv);
-SELECT is(finance.reminder_stage((SELECT id FROM f_inv)), 3, 'a reminder is due at 3 days');
-UPDATE finance.invoices SET due_on = CURRENT_DATE + 1 WHERE id = (SELECT id FROM f_inv);
-SELECT is(finance.reminder_stage((SELECT id FROM f_inv)), 1, 'a reminder is due at 1 day');
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+CREATE TEMP TABLE t_q_rem AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','intermediate') AS id;
+CREATE TEMP TABLE t_inv_rem AS
+SELECT finance.issue_invoice((SELECT id FROM t_q_rem), 2, CURRENT_DATE+7) AS id;
+SELECT ok(finance.job_deadline_reminders() >= 1,
+  'F: the reminder job queues a reminder 7 days before the due date');
+SELECT is((SELECT count(*) FROM platform.outbox
+           WHERE event_type='finance.deadline.reminder'
+             AND payload->>'invoice_id' = (SELECT id::text FROM t_inv_rem)), 1::bigint,
+  'F: exactly one 7-day reminder is queued');
+UPDATE finance.invoices SET due_on = CURRENT_DATE+3 WHERE id=(SELECT id FROM t_inv_rem);
+SELECT ok(finance.job_deadline_reminders() >= 1,
+  'F: the reminder job queues a reminder 3 days before the due date');
+UPDATE finance.invoices SET due_on = CURRENT_DATE+1 WHERE id=(SELECT id FROM t_inv_rem);
+SELECT ok(finance.job_deadline_reminders() >= 1,
+  'F: the reminder job queues a reminder 1 day before the due date');
+SELECT is((SELECT count(*) FROM platform.outbox
+           WHERE event_type='finance.deadline.reminder'
+             AND payload->>'invoice_id' = (SELECT id::text FROM t_inv_rem)), 3::bigint,
+  'F: reminders go at 7, 3 and 1 days');
 
-UPDATE finance.invoices SET due_on = CURRENT_DATE - 2 WHERE id = (SELECT id FROM f_inv);
-SELECT is(
-  finance.access_state((SELECT id FROM f_enrol), 'beginner'),
-  'fee_cleared'::academic.access_state,
-  'access is not restricted inside the 3-day grace period'
-);
-
-UPDATE finance.invoices SET due_on = CURRENT_DATE - 4 WHERE id = (SELECT id FROM f_inv);
-SELECT is(
-  finance.access_state((SELECT id FROM f_enrol), 'beginner'),
-  'restricted'::academic.access_state,
-  'access is restricted 3 days after the due date'
-);
-
-INSERT INTO finance.payments (invoice_id, gateway, gateway_ref, amount_minor, currency, status)
-VALUES ((SELECT id FROM f_inv), 'paystack', 'ref:awaiting', 5000000, 'NGN', 'awaiting_confirmation');
-SELECT is(
-  finance.access_state((SELECT id FROM f_enrol), 'beginner'),
-  'fee_cleared'::academic.access_state,
-  'a payment awaiting confirmation does not restrict access'
-);
-
-UPDATE finance.invoices SET status = 'paid' WHERE id = (SELECT id FROM f_inv);
-SELECT is(
-  finance.access_state((SELECT id FROM f_enrol), 'beginner'),
-  'fee_cleared'::academic.access_state,
-  'a paid instalment clears access'
-);
-
--- ============================================================
--- 6. REFUNDS
--- ============================================================
-CREATE TEMP TABLE f_p_ref AS
-SELECT id FROM finance.payments WHERE id = (SELECT id FROM f_p_ngn);
-
-SELECT is(
-  (SELECT amount_minor FROM finance.refund_quote((SELECT id FROM f_p_ref), 'band', 'NG', false, NULL)),
-  5000000::bigint,
-  'a refund before the level starts is 100 percent'
-);
-SELECT is(
-  (SELECT applied_pct FROM finance.refund_quote((SELECT id FROM f_p_ref), 'band', 'GB', true, 10)),
-  50::numeric,
-  'the longer of the 50 percent band and the 14 percent country minimum is used'
-);
-SELECT is(
-  (SELECT applied_pct FROM finance.refund_quote((SELECT id FROM f_p_ref), 'band', 'GB', true, 30)),
-  14::numeric,
-  'the country minimum applies when the band is zero'
-);
-SELECT is(
-  (SELECT applied_pct FROM finance.refund_quote((SELECT id FROM f_p_ref), 'postponement', 'NG', true, 30)),
-  100::numeric,
-  'a postponement refund is 100 percent outside the bands'
-);
-
-CREATE TEMP TABLE f_ref AS
-SELECT finance.execute_refund((SELECT id FROM f_p_ref), 'band', 'GB', true, 10) AS id;
-SELECT ok(
-  (SELECT executed_at <= approved_at + interval '10 days' FROM finance.refunds WHERE id = (SELECT id FROM f_ref)),
-  'a refund executes within 10 days of approval'
-);
+UPDATE finance.invoices SET due_on = CURRENT_DATE-2 WHERE id=(SELECT id FROM t_inv_rem);
+SELECT is(finance.job_deadline_restrict(), 0,
+  'F: restriction waits three days after the due date');
+UPDATE finance.invoices SET due_on = CURRENT_DATE-4 WHERE id=(SELECT id FROM t_inv_rem);
+SELECT ok(finance.job_deadline_restrict() >= 1,
+  'F: the restriction job runs after the 3-day grace period');
+SELECT is((SELECT access FROM academic.student_level_progress
+           WHERE student_id='f0000000-0000-0000-0000-000000000001' AND level='intermediate'), 'restricted'::academic.access_state,
+  'F: an overdue instalment restricts the level');
+UPDATE academic.student_level_progress SET access='fee_cleared'
+WHERE student_id='f0000000-0000-0000-0000-000000000001' AND level='intermediate';
+INSERT INTO finance.payments (invoice_id, payer_id, gateway, gateway_ref, amount_minor, currency, status, method, idempotency_key)
+VALUES ((SELECT id FROM t_inv_rem),'f0000000-0000-0000-0000-000000000001','paystack',gen_random_uuid()::text,5000000,'NGN','awaiting_confirmation','transfer','rem-awaiting');
+SELECT is(finance.job_deadline_restrict(), 0,
+  'F: an awaiting-confirmation payment stops the restriction');
+SELECT is((SELECT access FROM academic.student_level_progress
+           WHERE student_id='f0000000-0000-0000-0000-000000000001' AND level='intermediate'), 'fee_cleared'::academic.access_state,
+  'F: access is unchanged while a payment awaits confirmation');
 
 -- ============================================================
--- 7. MOVE PRICE LOCK AND CREDIT
+-- 6. REFUNDS: THE LONGER OF BAND AND COUNTRY MINIMUM
 -- ============================================================
-CREATE TEMP TABLE f_fee_old AS
-SELECT id FROM finance.fee_lines WHERE level = 'beginner' AND currency = 'NGN' AND version = 1;
-CREATE TEMP TABLE f_fee_new AS
-SELECT id FROM finance.fee_lines WHERE level = 'beginner' AND currency = 'NGN' AND version = 2;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+CREATE TEMP TABLE t_refund_full AS
+SELECT finance.execute_refund((SELECT id FROM t_p_ngn), 'band', 'before the level starts') AS id;
+SELECT is((SELECT applied_pct FROM finance.refunds WHERE id=(SELECT id FROM t_refund_full)), 100::numeric,
+  'F: a refund before the level starts is 100%');
+SELECT is((SELECT amount_minor FROM finance.refunds WHERE id=(SELECT id FROM t_refund_full)), 5000000::bigint,
+  'F: the 100% refund returns the full payment');
+SELECT is((SELECT due_by FROM finance.refunds WHERE id=(SELECT id FROM t_refund_full)),
+          (SELECT finance.add_working_days(executed_at, 10)::date FROM finance.refunds WHERE id=(SELECT id FROM t_refund_full)),
+  'F: a refund is due within 10 working days of approval');
 
-SELECT lives_ok(
-  $$SELECT finance.price_lock_for_move(
-      (SELECT id FROM f_enrol), 'beginner', (SELECT id FROM f_fee_old), (SELECT id FROM f_fee_new))$$,
-  'a move records a price lock'
-);
-SELECT is(
-  (SELECT fee_line_id FROM finance.price_locks
-   WHERE enrolment_id = (SELECT id FROM f_enrol) AND level = 'beginner'),
-  (SELECT id FROM f_fee_old),
-  'a moved student is locked to the lower fee'
-);
-SELECT is(
-  (SELECT amount_minor FROM finance.credits
-   WHERE holder_id = 'f1111111-1111-1111-1111-111111111111'
-     AND kind = 'price_difference'),
-  2000000::bigint,
-  'the price difference is credited'
-);
+INSERT INTO finance.consumer_rules (country_code, cooling_off_days, refund_min_pct, notice, effective_from)
+VALUES ('GB',14,60,'Statutory cooling-off notice',now());
+CREATE TEMP TABLE t_q_gb AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000002','f1111111-1111-1111-1111-111111111002','beginner') AS id;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000002', false, false);
+CREATE TEMP TABLE t_p_gb AS
+SELECT finance.checkout((SELECT id FROM t_q_gb)) AS id;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT finance.confirm_payment((SELECT id FROM t_p_gb), (SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_gb)), (SELECT amount_minor FROM finance.payments WHERE id=(SELECT id FROM t_p_gb)), (SELECT currency FROM finance.payments WHERE id=(SELECT id FROM t_p_gb)), 1);
+CREATE TEMP TABLE t_refund_gb AS
+SELECT finance.execute_refund((SELECT id FROM t_p_gb), 'band', 'country minimum is longer') AS id;
+SELECT is((SELECT band_pct FROM finance.refunds WHERE id=(SELECT id FROM t_refund_gb)), 50::numeric,
+  'F: the Academy band is 50% in the first two weeks');
+SELECT is((SELECT country_min_pct FROM finance.refunds WHERE id=(SELECT id FROM t_refund_gb)), 60::numeric,
+  'F: the buyer country minimum is read as data');
+SELECT is((SELECT applied_pct FROM finance.refunds WHERE id=(SELECT id FROM t_refund_gb)), 60::numeric,
+  'F: the longer of the band and the country minimum applies');
+
+CREATE TEMP TABLE t_q_post AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000002','f1111111-1111-1111-1111-111111111002','beginner') AS id;
+CREATE TEMP TABLE t_inv_post AS
+SELECT finance.issue_invoice((SELECT id FROM t_q_post), 2, CURRENT_DATE) AS id;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000002', false, false);
+CREATE TEMP TABLE t_p_post AS
+SELECT finance.checkout((SELECT id FROM t_q_post)) AS id;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT finance.confirm_payment((SELECT id FROM t_p_post), (SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_post)), (SELECT amount_minor FROM finance.payments WHERE id=(SELECT id FROM t_p_post)), (SELECT currency FROM finance.payments WHERE id=(SELECT id FROM t_p_post)), 1);
+CREATE TEMP TABLE t_refund_post AS
+SELECT finance.execute_refund((SELECT id FROM t_p_post), 'postponement', 'Academy postponed the run') AS id;
+SELECT is((SELECT applied_pct FROM finance.refunds WHERE id=(SELECT id FROM t_refund_post)), 100::numeric,
+  'F: a postponement refund is 100% outside the bands');
 
 -- ============================================================
--- 8. PROMOTIONS AND SCHOLARSHIPS
+-- 7. D94 MOVE: NEVER PAY MORE, DIFFERENCE AS CREDIT
 -- ============================================================
-INSERT INTO finance.promo_codes (code, kind, value, active, created_by)
-VALUES ('TEN', 'percent', 10, true, '00000000-0000-0000-0000-000000000001');
+INSERT INTO academic.student_moves (student_id, from_family_id, to_family_id, old_admission_number, new_admission_number, fee_before, fee_after)
+VALUES ('f0000000-0000-0000-0000-000000000001',(SELECT family_id FROM t_family),(SELECT family_id FROM t_family2),
+        'ACA/2027/CLS-01/0001','ACA/2027/CLS-02/0001',50000,40000);
+SELECT is((SELECT count(*) FROM finance.credits
+           WHERE holder_id='f0000000-0000-0000-0000-000000000001'
+             AND kind='price_difference' AND source_ref LIKE 'student_move:%'), 3::bigint,
+  'F: a cheaper receiving family creates a price_difference credit');
+SELECT is((SELECT sum(amount_minor)::bigint FROM finance.credits
+           WHERE holder_id='f0000000-0000-0000-0000-000000000001'
+             AND kind='price_difference' AND source_ref LIKE 'student_move:%'), 3000000::bigint,
+  'F: the difference is NGN 10,000 per locked level');
+SELECT ok((SELECT max(amount_minor) FROM finance.price_locks
+           WHERE enrolment_id=(SELECT id FROM admissions.enrolments WHERE application_id='f1111111-1111-1111-1111-111111111001')) <= 4000000,
+  'F: a moved student never pays more than the lower fee');
+INSERT INTO academic.student_moves (student_id, from_family_id, to_family_id, old_admission_number, new_admission_number, fee_before, fee_after)
+VALUES ('f0000000-0000-0000-0000-000000000001',(SELECT family_id FROM t_family),(SELECT family_id FROM t_family2),
+        'ACA/2027/CLS-01/0001','ACA/2027/CLS-02/0002',40000,60000);
+SELECT is((SELECT count(*) FROM finance.credits
+           WHERE holder_id='f0000000-0000-0000-0000-000000000001'
+             AND kind='price_difference' AND source_ref LIKE 'student_move:%'), 3::bigint,
+  'F: a dearer receiving family creates no extra credit');
+SELECT ok((SELECT max(amount_minor) FROM finance.price_locks
+           WHERE enrolment_id=(SELECT id FROM admissions.enrolments WHERE application_id='f1111111-1111-1111-1111-111111111001')) <= 4000000,
+  'F: a dearer receiving family does not raise the locked fee');
 
-CREATE TEMP TABLE f_q_promo AS
-SELECT finance.quote(
-  'f1111111-1111-1111-1111-111111111111', NULL, 'beginner', 'TEN', NULL, 'NGN'
+-- ============================================================
+-- 8. PROMOTIONS, SCHOLARSHIPS AND REFERRAL CREDITS
+-- ============================================================
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT throws_ok($$
+  SELECT finance.create_promo_code('BIG30','percent',30,NULL)
+$$, 'A promotion over 20 percent needs the Academic Director',
+  'F: a promotion over 20% cannot be created without the Academic Director');
+SELECT ok(finance.create_promo_code('SAVE10','percent',10,NULL) IS NOT NULL,
+  'F: the Finance Officer creates a 10% promotion');
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+CREATE TEMP TABLE t_q_promo AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner','SAVE10') AS id;
+SELECT is((SELECT promo_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_promo)), 500000::bigint,
+  'F: a 10% promotion reduces the payment');
+SELECT is((SELECT total_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_promo)), 4500000::bigint,
+  'F: the promotion does not change the fee line, only the payment');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000006', true, true);
+CREATE TEMP TABLE t_sch_app AS
+SELECT finance.submit_scholarship_application(
+  'f0000000-0000-0000-0000-000000000001',
+  (SELECT id FROM finance.scholarship_catalogue WHERE code='ISOA-NEED-2027'),
+  'f1111111-1111-1111-1111-111111111001'
 ) AS id;
-SELECT is(
-  (SELECT total_minor FROM finance.quotes WHERE id = (SELECT id FROM f_q_promo)),
-  4500000::bigint,
-  'a 10 percent promotion reduces the payment'
-);
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+CREATE TEMP TABLE t_award AS
+SELECT finance.decide_scholarship((SELECT id FROM t_sch_app), 4800000, 'beginner', 'f0000000-0000-0000-0000-000000000004') AS id;
+SELECT is((SELECT amount_minor FROM finance.awards WHERE id=(SELECT id FROM t_award)), 4800000::bigint,
+  'F: the committee award is recorded against the application');
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+CREATE TEMP TABLE t_q_cap AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner','SAVE10') AS id;
+SELECT is((SELECT total_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_cap)), 0::bigint,
+  'F: promotions plus scholarships never exceed 100% of the fee');
+SELECT ok((SELECT scholarship_minor + promo_minor <= base_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_cap)),
+  'F: the combined discount is capped at the fee');
 
-SELECT throws_ok(
-  $$INSERT INTO finance.promo_codes (code, kind, value, active, created_by)
-    VALUES ('THIRTY', 'percent', 30, true, '00000000-0000-0000-0000-000000000001')$$,
-  NULL, NULL,
-  'a promotion above 20 percent cannot be activated without Academic Director approval'
-);
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT ok(finance.issue_credit('f0000000-0000-0000-0000-000000000002','referral',1000000,'NGN','referral-test',12) IS NOT NULL,
+  'F: a referral credit is issued to the holder');
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000002', false, false);
+CREATE TEMP TABLE t_q_ref_promo AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000002','f1111111-1111-1111-1111-111111111002','beginner','SAVE10') AS id;
+SELECT is((SELECT referral_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_ref_promo)), 0::bigint,
+  'F: a referral credit does not stack with a promotion');
+CREATE TEMP TABLE t_q_ref_only AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000002','f1111111-1111-1111-1111-111111111002','beginner') AS id;
+SELECT is((SELECT referral_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_ref_only)), 1000000::bigint,
+  'F: the referral credit applies when no promotion is used');
 
-SELECT lives_ok(
-  $$INSERT INTO finance.promo_codes (code, kind, value, active, created_by, approved_by)
-    VALUES ('THIRTY', 'percent', 30, true, '00000000-0000-0000-0000-000000000001',
-            'f4444444-4444-4444-4444-444444444444')$$,
-  'an approved promotion above 20 percent is accepted'
-);
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT ok(finance.issue_credit('f0000000-0000-0000-0000-000000000001','referral',500000,'NGN','move-follow',12) IS NOT NULL,
+  'F: a moved student keeps a referral credit');
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+CREATE TEMP TABLE t_q_move_follow AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner') AS id;
+SELECT is((SELECT scholarship_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_move_follow)), 4800000::bigint,
+  'F: a scholarship follows a moved student');
+SELECT is((SELECT referral_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_move_follow)), 200000::bigint,
+  'F: a referral credit follows and is capped by what remains');
 
-INSERT INTO finance.scholarship_catalogue (code, name, kind, value)
-VALUES ('NEED80', 'Need 80', 'percent', 80);
+INSERT INTO admissions.applications (id, applicant_id, family_id, level_run_id, entry_level, status, country_code)
+VALUES ('f1111111-1111-1111-1111-111111111003','f0000000-0000-0000-0000-000000000001',
+        (SELECT family_id FROM t_family),(SELECT id FROM t_run_past),'beginner','admitted','NG');
+CREATE TEMP TABLE t_q_zero AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111003','beginner') AS id;
+SELECT is((SELECT total_minor FROM finance.quotes WHERE id=(SELECT id FROM t_q_zero)), 0::bigint,
+  'F: a fully funded quote has nothing left to pay');
+CREATE TEMP TABLE t_zero_checkout AS
+SELECT finance.checkout((SELECT id FROM t_q_zero)) AS id;
+SELECT is((SELECT status FROM finance.invoices WHERE id=(SELECT id FROM t_zero_checkout)), 'paid'::finance.invoice_status,
+  'F: a fully funded quote settles without a gateway charge');
+SELECT is((SELECT count(*) FROM finance.payments WHERE quote_id=(SELECT id FROM t_q_zero)), 0::bigint,
+  'F: no payment row is created for a zero-value quote');
 
-SELECT throws_ok(
-  $$SELECT finance.quote(
-      'f1111111-1111-1111-1111-111111111111', NULL, 'beginner', 'THIRTY', NULL, 'NGN',
-      NULL, NULL, (SELECT id FROM finance.scholarship_catalogue WHERE code = 'NEED80'))$$,
-  NULL, NULL,
-  'promotions and scholarships together cannot exceed 100 percent'
-);
-
-SELECT throws_ok(
-  $$SELECT finance.quote(
-      'f1111111-1111-1111-1111-111111111111', NULL, 'beginner', 'TEN', NULL, 'NGN',
-      NULL, NULL, NULL, 100000)$$,
-  NULL, NULL,
-  'referral credit does not stack with a promotion'
-);
-
--- ============================================================
--- 9. PAYOUTS
--- ============================================================
-INSERT INTO finance.payable_items (user_id, role, level_run_id, amount_minor, period_start, period_end)
-VALUES ('f6666666-6666-6666-6666-666666666666', 'instructor', (SELECT id FROM f_run),
-        6000000, CURRENT_DATE - 30, CURRENT_DATE);
-
-SELECT pg_temp.as_user('f3333333-3333-3333-3333-333333333333', true, true);
-CREATE TEMP TABLE f_batch AS
-SELECT finance.build_payout_batch(CURRENT_DATE - 30, CURRENT_DATE) AS id;
-
-SELECT is(
-  (SELECT status FROM finance.payout_batches WHERE id = (SELECT id FROM f_batch)),
-  'prepared'::finance.payout_status,
-  'the Finance Officer prepares the batch'
-);
-SELECT is(
-  (SELECT count(*) FROM finance.payout_lines WHERE batch_id = (SELECT id FROM f_batch)),
-  (SELECT count(DISTINCT user_id) FROM finance.payable_items
-   WHERE period_start >= CURRENT_DATE - 30 AND period_end <= CURRENT_DATE),
-  'every payee has a payout line'
-);
-SELECT is(
-  (SELECT count(*) FROM finance.payout_statements s
-   JOIN finance.payout_lines l ON l.id = s.payout_line_id
-   WHERE l.batch_id = (SELECT id FROM f_batch)),
-  (SELECT count(*) FROM finance.payout_lines WHERE batch_id = (SELECT id FROM f_batch)),
-  'every payout line has a statement'
-);
-SELECT throws_ok(
-  format('SELECT finance.approve_payout_batch(%L)', (SELECT id FROM f_batch)),
-  NULL, NULL,
-  'the preparer cannot approve the batch'
-);
-
-SELECT pg_temp.as_user('f4444444-4444-4444-4444-444444444444', true, true);
-SELECT lives_ok(
-  format('SELECT finance.approve_payout_batch(%L)', (SELECT id FROM f_batch)),
-  'a different person approves the batch'
-);
-
-UPDATE platform.gates SET passed_at = NULL WHERE gate = 'L4';
-SELECT pg_temp.as_user('f3333333-3333-3333-3333-333333333333', true, true);
-SELECT throws_ok(
-  format('SELECT finance.build_payout_batch(%L, %L)', CURRENT_DATE - 30, CURRENT_DATE),
-  NULL, NULL,
-  'no payout batch can be prepared before Gate L4 passes'
-);
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+INSERT INTO finance.promo_codes (code, kind, percent, active, approved_by)
+VALUES ('BIG30','percent',30,false,NULL);
+SELECT throws_ok($$ SELECT finance.activate_promo_code('BIG30') $$,
+  'A promotion over 20 percent cannot be activated without the Academic Director',
+  'F: a promotion over 20% cannot be activated without the Academic Director');
 
 -- ============================================================
--- 10. NUMBERING
+-- 9. PAYOUTS: FINAL RESULT, GATE L4, MAKER-CHECKER, STATEMENTS
 -- ============================================================
-SELECT is(
-  finance.next_document_number('INV', 2099),
-  'INV-2099-000001',
-  'the first invoice number is 000001'
-);
-SELECT is(
-  finance.next_document_number('INV', 2099),
-  'INV-2099-000002',
-  'the second invoice number is 000002'
-);
-SELECT is(
-  finance.next_document_number('INV', 2099),
-  'INV-2099-000003',
-  'invoice numbers are gap-free'
-);
-SELECT is(
-  (SELECT count(DISTINCT number) FROM finance.invoices),
-  (SELECT count(*) FROM finance.invoices),
-  'invoice numbers are unique'
-);
-
--- ============================================================
--- 11. RECONCILIATION AND DISPUTES
--- ============================================================
-CREATE TEMP TABLE f_settle AS
-WITH ins AS (
-  INSERT INTO finance.settlements (settlement_date, gateway, total_minor)
-  VALUES ((SELECT created_at::date FROM finance.payments WHERE id = (SELECT id FROM f_p_ngn)),
-          'paystack', 0)
-  RETURNING id
-)
-SELECT id FROM ins;
-
-SELECT is(finance.reconcile((SELECT id FROM f_settle)), 1, 'a settlement mismatch raises a case');
-SELECT is(
-  (SELECT count(*) FROM finance.reconciliation_items WHERE settlement_id = (SELECT id FROM f_settle)),
-  1::bigint,
-  'the mismatch case is stored'
-);
-
-CREATE TEMP TABLE f_p_inv AS
-WITH ins AS (
-  INSERT INTO finance.payments (invoice_id, gateway, gateway_ref, amount_minor, currency, status)
-  VALUES ((SELECT id FROM f_inv), 'paystack', 'ref:dispute', 5000000, 'NGN', 'confirmed')
-  RETURNING id
-)
-SELECT id FROM ins;
-
-CREATE TEMP TABLE f_disp_old AS
-WITH ins AS (
-  INSERT INTO finance.disputes (payment_id, opened_at, status)
-  VALUES ((SELECT id FROM f_p_inv), now() - interval '8 days', 'open')
-  RETURNING id
-)
-SELECT id FROM ins;
-SELECT finance.resolve_dispute((SELECT id FROM f_disp_old), false);
-SELECT is(
-  (SELECT status FROM finance.invoices WHERE id = (SELECT id FROM f_inv)),
-  'part_paid'::finance.invoice_status,
-  'a lost dispute after the 7-day window restricts the unpaid level'
-);
-
-CREATE TEMP TABLE f_disp_new AS
-WITH ins AS (
-  INSERT INTO finance.disputes (payment_id, opened_at, status)
-  VALUES ((SELECT id FROM f_p_inv), now() - interval '2 days', 'open')
-  RETURNING id
-)
-SELECT id FROM ins;
-UPDATE finance.invoices SET status = 'paid' WHERE id = (SELECT id FROM f_inv);
-SELECT finance.resolve_dispute((SELECT id FROM f_disp_new), false);
-SELECT is(
-  (SELECT status FROM finance.invoices WHERE id = (SELECT id FROM f_inv)),
-  'paid'::finance.invoice_status,
-  'a lost dispute inside the 7-day window does not restrict access'
-);
-
--- ============================================================
--- 12. SPONSOR CONSENT AND GROUP RATES
--- ============================================================
-SELECT is(finance.group_discount_pct(4), 0::numeric, '4 seats earn no group discount');
-SELECT is(finance.group_discount_pct(5), 5::numeric, '5 seats earn 5 percent');
-SELECT is(finance.group_discount_pct(9), 5::numeric, '9 seats earn 5 percent');
-SELECT is(finance.group_discount_pct(10), 10::numeric, '10 seats earn 10 percent');
-
-CREATE TEMP TABLE f_sponsor AS
-WITH ins AS (
-  INSERT INTO admissions.sponsors (name, kind, contact_email, user_id, created_by)
-  VALUES ('SM-F Sponsor', 'employer', 'sponsor@test.local', 'f9999999-9999-9999-9999-999999999999',
-          '00000000-0000-0000-0000-000000000001')
-  RETURNING id
-)
-SELECT id FROM ins;
-
-CREATE TEMP TABLE f_seat AS
-WITH ins AS (
-  INSERT INTO admissions.sponsor_seats (sponsor_id, family_id, intake_id, seats)
-  SELECT (SELECT id FROM f_sponsor), (SELECT family_id FROM f_fam), (SELECT id FROM f_intake), 5
-  RETURNING id
-)
-SELECT id FROM ins;
-
-INSERT INTO admissions.sponsor_nominations (sponsor_seat_id, email, nominee_user_id, status, results_consent, expires_on)
+INSERT INTO delivery.assignments (user_id, role, level_run_id, course_id, status, proposed_by, premium_pct, accepted_at, confirmed_at)
 VALUES
-  ((SELECT id FROM f_seat), 'f-student1@test.local', 'f1111111-1111-1111-1111-111111111111', 'accepted', true, CURRENT_DATE + 30),
-  ((SELECT id FROM f_seat), 'f-student2@test.local', 'f2222222-2222-2222-2222-222222222222', 'accepted', false, CURRENT_DATE + 30);
+  ('f0000000-0000-0000-0000-000000000009','instructor',(SELECT id FROM t_run),(SELECT id FROM t_course),'confirmed','00000000-0000-0000-0000-000000000001',0,now(),now()),
+  ('f0000000-0000-0000-0000-000000000011','marker',(SELECT id FROM t_run),(SELECT id FROM t_course),'confirmed','00000000-0000-0000-0000-000000000001',0,now(),now());
+INSERT INTO assessment.level_results (student_id, level_run_id, result, band, final_at)
+VALUES ('f0000000-0000-0000-0000-000000000001',(SELECT id FROM t_run),'passed','pass',now());
 
-SELECT ok(
-  finance.sponsor_can_see_result((SELECT id FROM f_sponsor), 'f1111111-1111-1111-1111-111111111111'),
-  'a sponsor sees a consenting nominee result'
-);
-SELECT ok(
-  NOT finance.sponsor_can_see_result((SELECT id FROM f_sponsor), 'f2222222-2222-2222-2222-222222222222'),
-  'a sponsor cannot see a non-consenting nominee result'
-);
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+CREATE TEMP TABLE t_batch AS
+SELECT finance.build_payout_batch((SELECT id FROM t_run)) AS id;
+SELECT is((SELECT prepared_by FROM finance.payout_batches WHERE id=(SELECT id FROM t_batch)), 'f0000000-0000-0000-0000-000000000003'::uuid,
+  'F: the Finance Officer prepares the payout batch');
+SELECT is((SELECT count(*) FROM finance.payout_lines WHERE batch_id=(SELECT id FROM t_batch)), 2::bigint,
+  'F: the batch has one line for the instructor and one for the marker');
+SELECT is((SELECT count(*) FROM finance.payout_statements WHERE batch_id=(SELECT id FROM t_batch)),
+          (SELECT count(*) FROM finance.payout_lines WHERE batch_id=(SELECT id FROM t_batch)),
+  'F: every payout line has a statement');
+SELECT throws_ok(format('SELECT finance.approve_payout_batch(%L)', (SELECT id FROM t_batch)),
+  'Only the Academic Director approves a payout batch',
+  'F: the Finance Officer cannot approve the batch they prepared');
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000004', true, true);
+SELECT throws_ok(format('SELECT finance.approve_payout_batch(%L)', (SELECT id FROM t_batch)),
+  'No payout batch can be approved before Gate L4 passes',
+  'F: no payout batch is approved before Gate L4');
+SELECT platform.record_gate('L4','Finance test evidence','SM-F test');
+SELECT lives_ok(format('SELECT finance.approve_payout_batch(%L)', (SELECT id FROM t_batch)),
+  'F: the Academic Director approves the batch after Gate L4');
+SELECT is((SELECT status FROM finance.payout_batches WHERE id=(SELECT id FROM t_batch)), 'approved'::finance.payout_status,
+  'F: the approved batch records its status');
+
+UPDATE finance.payout_batches
+SET prepared_by='f0000000-0000-0000-0000-000000000016', status='prepared', approved_by=NULL
+WHERE id=(SELECT id FROM t_batch);
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000016', true, true);
+SELECT throws_ok(format('SELECT finance.approve_payout_batch(%L)', (SELECT id FROM t_batch)),
+  'The same person cannot prepare and approve a payout batch',
+  'F: one person cannot prepare and approve the same batch even with both roles');
 
 -- ============================================================
--- 13. RATE CARD
+-- 10. GAP-FREE NUMBERING
 -- ============================================================
-SELECT is(finance.rate_for('instructor', 10), 6000000::bigint, 'instructor pay matches the rate card');
-SELECT is(finance.rate_for('instructor', 10, true), 3000000::bigint, 'light mode pays the flat rate');
-SELECT is(finance.rate_for('mentor', 30), 6500000::bigint, 'mentor pay matches the rate card');
-SELECT is(finance.rate_for('associate_moderator', 0), 200000::bigint, 'moderator pay is per re-mark');
-SELECT is(finance.rate_for('instructor', 10, false, 50), 9000000::bigint, 'a 50 percent premium is paid');
-SELECT throws_ok(
-  $$SELECT finance.rate_for('instructor', 10, false, 51)$$,
-  NULL, NULL,
-  'a premium above 50 percent is refused'
-);
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+CREATE TEMP TABLE t_num AS
+SELECT finance.next_document_number('concurrency','TST',now()) AS number
+FROM generate_series(1,50);
+SELECT is((SELECT count(*) FROM t_num), 50::bigint,
+  'F: 50 sequential numbers are issued');
+SELECT is((SELECT count(DISTINCT number) FROM t_num), 50::bigint,
+  'F: no number repeats');
+SELECT is((SELECT min(split_part(number,'/',3)::int) FROM t_num), 1,
+  'F: numbering starts at 1 for the fiscal year and document type');
+SELECT is((SELECT max(split_part(number,'/',3)::int) FROM t_num), 50,
+  'F: numbering reaches 50 without a gap');
+SELECT is((SELECT count(*) - count(DISTINCT number) FROM finance.invoices), 0::bigint,
+  'F: invoice numbers have no duplicates');
+SELECT is((SELECT count(*) - count(DISTINCT number) FROM finance.receipts), 0::bigint,
+  'F: receipt numbers have no duplicates');
 SELECT is(
-  finance.rate_for('instructor', 90),
-  14000000::bigint,
-  'a shared course group pays the fixed fee once and the per-student part for everyone'
+  (SELECT max(split_part(number,'/',3)::int) - min(split_part(number,'/',3)::int) + 1
+   FROM finance.invoices WHERE number LIKE 'INV/%'),
+  (SELECT count(*)::int FROM finance.invoices WHERE number LIKE 'INV/%'),
+  'F: invoice numbers run without a gap');
+SELECT is(
+  (SELECT max(split_part(number,'/',3)::int) - min(split_part(number,'/',3)::int) + 1
+   FROM finance.receipts WHERE number LIKE 'RCP/%'),
+  (SELECT count(*)::int FROM finance.receipts WHERE number LIKE 'RCP/%'),
+  'F: receipt numbers run without a gap');
+
+-- ============================================================
+-- 11. RECONCILIATION AND DISPUTE WINDOW
+-- ============================================================
+INSERT INTO finance.settlements (gateway, settlement_date, expected_minor, settled_minor, currency)
+VALUES ('paystack', CURRENT_DATE, 1000000, 900000, 'NGN');
+SELECT ok(finance.daily_reconcile() >= 1,
+  'F: daily reconciliation raises a case for a mismatch');
+SELECT is((SELECT count(*) FROM finance.reconciliation_items WHERE status='open'), 1::bigint,
+  'F: the mismatch is an open case owned by Finance');
+
+CREATE TEMP TABLE t_q_dispute AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000002','f1111111-1111-1111-1111-111111111002','intermediate') AS id;
+CREATE TEMP TABLE t_inv_dispute AS
+SELECT finance.issue_invoice((SELECT id FROM t_q_dispute), 1, CURRENT_DATE) AS id;
+INSERT INTO academic.student_level_progress (student_id, programme_id, family_id, level, level_run_id, status, access)
+VALUES ('f0000000-0000-0000-0000-000000000002',(SELECT programme_id FROM t_family),(SELECT family_id FROM t_family),'intermediate',(SELECT id FROM t_run_past),'active','restricted');
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000002', false, false);
+CREATE TEMP TABLE t_p_dispute AS
+SELECT finance.checkout((SELECT id FROM t_q_dispute)) AS id;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT finance.confirm_payment((SELECT id FROM t_p_dispute), (SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_dispute)), (SELECT amount_minor FROM finance.payments WHERE id=(SELECT id FROM t_p_dispute)), (SELECT currency FROM finance.payments WHERE id=(SELECT id FROM t_p_dispute)), 1);
+CREATE TEMP TABLE t_dispute AS
+SELECT finance.record_dispute((SELECT id FROM t_p_dispute), (SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_p_dispute))) AS id;
+SELECT ok((SELECT access_unchanged_until > now() FROM finance.disputes WHERE id=(SELECT id FROM t_dispute)),
+  'F: an open dispute leaves access unchanged for 7 days');
+SELECT finance.resolve_dispute((SELECT id FROM t_dispute), 'lost');
+UPDATE academic.student_level_progress SET access='fee_cleared'
+WHERE student_id='f0000000-0000-0000-0000-000000000002' AND level='intermediate';
+SELECT is(finance.job_apply_dispute_restrictions(), 0,
+  'F: a lost dispute does not restrict access inside the 7-day window');
+SELECT is((SELECT access FROM academic.student_level_progress
+           WHERE student_id='f0000000-0000-0000-0000-000000000002' AND level='intermediate'), 'fee_cleared'::academic.access_state,
+  'F: access is unchanged while the dispute window is open');
+UPDATE finance.disputes SET access_unchanged_until = now() - interval '1 day' WHERE id=(SELECT id FROM t_dispute);
+SELECT ok(finance.job_apply_dispute_restrictions() >= 1,
+  'F: a lost dispute restricts access after the 7-day window');
+SELECT is((SELECT access FROM academic.student_level_progress
+           WHERE student_id='f0000000-0000-0000-0000-000000000002' AND level='intermediate'), 'restricted'::academic.access_state,
+  'F: the unpaid level is restricted once the dispute is lost and the window closes');
+
+-- ============================================================
+-- 12. SPONSOR RESULTS, CONSENT AND GROUP RATES
+-- ============================================================
+INSERT INTO admissions.sponsors (id, name, kind, contact_email, user_id)
+VALUES ('f3333333-3333-3333-3333-333333333001','Sade Sponsor Ltd','employer','sponsor@example.test','f0000000-0000-0000-0000-000000000013');
+INSERT INTO admissions.sponsor_seats (id, sponsor_id, family_id, intake_id, seats, status)
+VALUES
+  ('f4444444-4444-4444-4444-444444444001','f3333333-3333-3333-3333-333333333001',(SELECT family_id FROM t_family),(SELECT id FROM t_intake),5,'open'),
+  ('f4444444-4444-4444-4444-444444444002','f3333333-3333-3333-3333-333333333001',(SELECT family_id FROM t_family2),(SELECT id FROM t_intake),10,'open');
+INSERT INTO admissions.sponsor_nominations (sponsor_seat_id, email, nominee_user_id, status, results_consent, accepted_at, expires_on)
+VALUES
+  ('f4444444-4444-4444-4444-444444444001','f-student1@example.test','f0000000-0000-0000-0000-000000000001','accepted',true,now(),CURRENT_DATE+30),
+  ('f4444444-4444-4444-4444-444444444002','f-student2@example.test','f0000000-0000-0000-0000-000000000002','accepted',false,now(),CURRENT_DATE+30);
+INSERT INTO assessment.level_results (student_id, level_run_id, result, band, published_at)
+VALUES ('f0000000-0000-0000-0000-000000000002',(SELECT id FROM t_run_past),'passed','pass',now());
+
+SELECT is(finance.group_rate_pct(4), 0::numeric, 'F: a block of 4 seats gets no group rate');
+SELECT is(finance.group_rate_pct(5), 5::numeric, 'F: a block of 5 seats gets exactly 5% off');
+SELECT is(finance.group_rate_pct(9), 5::numeric, 'F: a block of 9 seats gets exactly 5% off');
+SELECT is(finance.group_rate_pct(10), 10::numeric, 'F: a block of 10 seats gets exactly 10% off');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+CREATE TEMP TABLE t_sponsor_inv5 AS
+SELECT finance.create_sponsor_invoice('f4444444-4444-4444-4444-444444444001') AS id;
+CREATE TEMP TABLE t_sponsor_inv10 AS
+SELECT finance.create_sponsor_invoice('f4444444-4444-4444-4444-444444444002') AS id;
+SELECT is((SELECT group_rate_pct FROM finance.sponsor_invoices WHERE id=(SELECT id FROM t_sponsor_inv5)), 5::numeric,
+  'F: the 5-seat sponsor invoice applies 5%');
+SELECT is((SELECT total_minor FROM finance.sponsor_invoices WHERE id=(SELECT id FROM t_sponsor_inv5)), 23750000::bigint,
+  'F: 5 seats at NGN 50,000 less 5% is NGN 237,500');
+SELECT is((SELECT group_rate_pct FROM finance.sponsor_invoices WHERE id=(SELECT id FROM t_sponsor_inv10)), 10::numeric,
+  'F: the 10-seat sponsor invoice applies 10%');
+SELECT is((SELECT total_minor FROM finance.sponsor_invoices WHERE id=(SELECT id FROM t_sponsor_inv10)), 45000000::bigint,
+  'F: 10 seats at NGN 50,000 less 10% is NGN 450,000');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000013', false, false);
+SET LOCAL ROLE authenticated;
+SELECT is((SELECT count(*) FROM api.sponsor_results), 1::bigint,
+  'F: a sponsor sees results only for consenting students');
+SELECT is((SELECT count(*) FROM api.my_sponsor_invoices), 2::bigint,
+  'F: a sponsor sees its own seat invoices');
+RESET ROLE;
+
+-- ============================================================
+-- 13. RATE CARD AND PAYMENT PRIVACY
+-- ============================================================
+SELECT is(finance.rate_for('instructor',10), 6000000::bigint,
+  'F: an instructor is NGN 50,000 plus NGN 1,000 for each of 10 students');
+SELECT is(finance.rate_for('instructor',5,1,true), 3500000::bigint,
+  'F: light mode is NGN 30,000 flat plus the per-student part');
+SELECT is(finance.rate_for('instructor',10,1,false,100), 8500000::bigint,
+  'F: the scarcity premium is capped at 50% of the fixed fee');
+SELECT is(finance.rate_for('instructor',10,3), finance.rate_for('instructor',10,1),
+  'F: a shared-course group pays the fixed fee once');
+SELECT is(finance.rate_for('mentor',10,2), 9000000::bigint,
+  'F: a mentor is NGN 35,000 plus NGN 1,000 per student, for each section');
+SELECT is(finance.rate_for('moderator',3), 600000::bigint,
+  'F: an Associate Moderator is NGN 2,000 for each blind re-mark');
+SELECT is(finance.rate_for('build_fee',0), 5000000::bigint,
+  'F: the course build fee is NGN 50,000 once');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000015', true, true);
+SET LOCAL ROLE authenticated;
+SELECT is((SELECT count(*) FROM finance.payments), 0::bigint,
+  'F: a Registrar cannot read payments');
+RESET ROLE;
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SET LOCAL ROLE authenticated;
+SELECT ok((SELECT count(*) FROM finance.payments) > 0,
+  'F: the Finance Officer reads payments');
+RESET ROLE;
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+SET LOCAL ROLE authenticated;
+SELECT ok((SELECT count(*) FROM finance.payments) > 0,
+  'F: a student reads their own payments');
+SELECT is((SELECT count(*) FROM finance.payments WHERE payer_id <> auth.uid()), 0::bigint,
+  'F: a student reads no other person''s payments');
+SELECT is((SELECT count(*) FROM api.my_payments), (SELECT count(*) FROM finance.payments), 'F: the student payment view is their own');
+RESET ROLE;
+
+CREATE TEMP TABLE t_dpo_payment AS
+SELECT id FROM finance.payments WHERE payer_id='f0000000-0000-0000-0000-000000000001' LIMIT 1;
+GRANT SELECT ON t_dpo_payment TO authenticated;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000008', true, true);
+SET LOCAL ROLE authenticated;
+SELECT is((SELECT count(*) FROM finance.payments), 0::bigint,
+  'F: the DPO has no direct payment table policy');
+SELECT throws_ok(format('SELECT finance.dpo_read_payment(%L)', (SELECT id FROM t_dpo_payment)),
+  'The DPO reads payment data only inside an open rights or breach case',
+  'F: the DPO cannot read a payment without an open case');
+RESET ROLE;
+
+INSERT INTO platform.rights_cases (user_id, request_type, status, due_at)
+VALUES ('f0000000-0000-0000-0000-000000000001','access','open',now()+interval '30 days');
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000008', true, true);
+SET LOCAL ROLE authenticated;
+SELECT is((SELECT (finance.dpo_read_payment((SELECT id FROM t_dpo_payment))).id),
+  (SELECT id FROM t_dpo_payment),
+  'F: the DPO reads a payment inside an open rights case');
+RESET ROLE;
+
+SELECT ok(EXISTS (
+  SELECT 1 FROM core.audit_log WHERE action='DPO_READ_PAYMENT'
+), 'F: the DPO read is logged');
+
+
+-- ============================================================
+-- 14. MONEY-MOVING FUNCTIONS ARE NOT STUDENT-CALLABLE
+-- ============================================================
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000006', true, true);
+SELECT ok(finance.submit_scholarship_application(
+  'f0000000-0000-0000-0000-000000000001',
+  (SELECT id FROM finance.scholarship_catalogue WHERE code='ISOA-NEED-2027'),
+  'f1111111-1111-1111-1111-111111111001'
+) IS NOT NULL, 'F: a scholarship application can be resubmitted');
+SELECT is((SELECT count(*) FROM finance.scholarship_applications
+           WHERE catalogue_id=(SELECT id FROM finance.scholarship_catalogue WHERE code='ISOA-NEED-2027')
+             AND person_id='f0000000-0000-0000-0000-000000000001'), 1::bigint,
+  'F: resubmission updates one application, it does not duplicate it');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT is(length(finance.create_payment_link((SELECT id FROM t_sponsor_inv5))), 48,
+  'F: a sponsor payment link carries a 24-byte token');
+SELECT ok((SELECT expires_at > now() + interval '71 hours' FROM finance.payment_links ORDER BY created_at DESC LIMIT 1),
+  'F: a sponsor payment link expires in 72 hours');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+SELECT throws_ok(format('SELECT finance.confirm_payment(%L)', (SELECT id FROM t_p_bad)),
+  'Only the Finance Officer confirms a payment',
+  'F: a student cannot confirm a payment');
+SELECT throws_ok($$
+  SELECT finance.process_payment_event('evt-student','paystack',true,
+    '{"reference":"forged","amount":1}'::jsonb)
+$$, 'Only the gateway or the Finance Officer processes a payment event',
+  'F: a student cannot forge a payment event');
+SELECT throws_ok($$
+  SELECT finance.issue_credit('f0000000-0000-0000-0000-000000000001','referral',999999)
+$$, 'Only Finance or the Academic Director issues a credit',
+  'F: a student cannot mint a credit');
+SELECT throws_ok(format('SELECT finance.on_invoice_paid(%L)', (SELECT id FROM t_inv_adv)),
+  'Only the Finance Officer marks an invoice paid',
+  'F: a student cannot mark an invoice paid without a payment');
+SELECT throws_ok($$
+  SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','beginner',NULL,NULL,'EUR',1500)
+$$, 'Only the Finance Officer sets the exchange rate',
+  'F: a student cannot choose the exchange rate');
+
+SET LOCAL ROLE anon;
+SELECT ok((SELECT count(*) FROM api.public_fees) >= 2,
+  'F: a visitor reads the current public fee schedule');
+RESET ROLE;
+
+
+-- ============================================================
+-- 15. SPONSOR PAYMENT LINKS AND MANUAL TRANSFERS
+-- ============================================================
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000013', false, false);
+CREATE TEMP TABLE t_link_payment AS
+SELECT finance.checkout_payment_link((
+  SELECT token FROM finance.payment_links
+  WHERE sponsor_invoice_id = (SELECT id FROM t_sponsor_inv5)
+  ORDER BY created_at DESC LIMIT 1
+)) AS id;
+SELECT is((SELECT sponsor_invoice_id FROM finance.payments WHERE id=(SELECT id FROM t_link_payment)),
+          (SELECT id FROM t_sponsor_inv5),
+  'F: a payment link creates a payment for its sponsor invoice');
+SELECT is((SELECT amount_minor FROM finance.payments WHERE id=(SELECT id FROM t_link_payment)),
+          23750000::bigint,
+  'F: a payment link charges the sponsor invoice total');
+
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT finance.confirm_payment(
+  (SELECT id FROM t_link_payment),
+  (SELECT gateway_ref FROM finance.payments WHERE id=(SELECT id FROM t_link_payment)),
+  (SELECT amount_minor FROM finance.payments WHERE id=(SELECT id FROM t_link_payment)),
+  'NGN', 1
 );
+SELECT is((SELECT status FROM finance.sponsor_invoices WHERE id=(SELECT id FROM t_sponsor_inv5)), 'paid'::finance.sponsor_invoice_status,
+  'F: a confirmed link payment marks the sponsor invoice paid');
+SELECT is((SELECT status FROM finance.payment_links
+           WHERE sponsor_invoice_id=(SELECT id FROM t_sponsor_inv5)
+           ORDER BY created_at DESC LIMIT 1), 'used'::finance.payment_link_status,
+  'F: a used payment link is closed');
+SELECT is((SELECT status FROM admissions.sponsor_seats WHERE id='f4444444-4444-4444-4444-444444444001'), 'paid',
+  'F: a paid sponsor invoice marks its seat block paid');
 
--- ============================================================
--- 14. PAYMENT RLS
--- ============================================================
-SELECT pg_temp.as_user('f4444444-4444-4444-4444-444444444444', true, true);
-SET LOCAL ROLE authenticated;
-SELECT is((SELECT count(*) FROM finance.payments), 0::bigint,
-  'the Academic Director cannot read payments');
-RESET ROLE;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000001', false, false);
+CREATE TEMP TABLE t_q_transfer AS
+SELECT finance.quote('f0000000-0000-0000-0000-000000000001','f1111111-1111-1111-1111-111111111001','intermediate') AS id;
+CREATE TEMP TABLE t_p_transfer AS
+SELECT finance.checkout((SELECT id FROM t_q_transfer)) AS id;
+CREATE TEMP TABLE t_proof AS
+SELECT finance.submit_transfer_proof((SELECT id FROM t_p_transfer), 'transfer-proofs/f-001.pdf') AS id;
+SELECT is((SELECT status FROM finance.payments WHERE id=(SELECT id FROM t_p_transfer)), 'awaiting_confirmation'::finance.payment_status,
+  'F: a transfer proof puts the payment into awaiting confirmation');
+SELECT is((SELECT due_by FROM finance.transfer_proofs WHERE id=(SELECT id FROM t_proof)),
+          finance.add_working_days(now(), 2)::date,
+  'F: Finance verifies a transfer proof within two working days');
 
-SELECT pg_temp.as_user('f1111111-1111-1111-1111-111111111111');
-SET LOCAL ROLE authenticated;
-SELECT ok((SELECT count(*) FROM finance.payments) > 0,
-  'a student reads their own payment');
-RESET ROLE;
-
-SELECT pg_temp.as_user('f2222222-2222-2222-2222-222222222222');
-SET LOCAL ROLE authenticated;
-SELECT is((SELECT count(*) FROM finance.payments), 0::bigint,
-  'another student cannot read the payment');
-RESET ROLE;
-
-SELECT pg_temp.as_user('f5555555-5555-5555-5555-555555555555', true, true);
-SET LOCAL ROLE authenticated;
-SELECT is((SELECT count(*) FROM finance.payments), 0::bigint,
-  'the DPO cannot read payments outside an open case');
-RESET ROLE;
-
-SELECT pg_temp.as_user('f1111111-1111-1111-1111-111111111111');
-SELECT platform.open_rights_case('access');
-
-SELECT pg_temp.as_user('f5555555-5555-5555-5555-555555555555', true, true);
-SET LOCAL ROLE authenticated;
-SELECT ok((SELECT count(*) FROM finance.payments) > 0,
-  'the DPO reads payments inside an open rights case');
-RESET ROLE;
-
-SELECT pg_temp.as_user('f3333333-3333-3333-3333-333333333333', true, true);
-SET LOCAL ROLE authenticated;
-SELECT ok((SELECT count(*) FROM finance.payments) > 0,
-  'the Finance Officer reads payments');
-RESET ROLE;
+SELECT pg_temp.as_user('f0000000-0000-0000-0000-000000000003', true, true);
+SELECT is(finance.verify_transfer_proof((SELECT id FROM t_proof), true),
+          (SELECT id FROM t_p_transfer),
+  'F: Finance verifies the transfer proof');
+SELECT is((SELECT status FROM finance.payments WHERE id=(SELECT id FROM t_p_transfer)), 'confirmed'::finance.payment_status,
+  'F: a verified transfer confirms the payment');
+SELECT is((SELECT status FROM finance.transfer_proofs WHERE id=(SELECT id FROM t_proof)), 'verified'::finance.transfer_status,
+  'F: the transfer proof records who verified it');
+SELECT ok((SELECT verified_at IS NOT NULL AND verified_by='f0000000-0000-0000-0000-000000000003'
+           FROM finance.transfer_proofs WHERE id=(SELECT id FROM t_proof)),
+  'F: the transfer proof is stamped with the Finance Officer');
+SELECT ok((SELECT EXISTS (SELECT 1 FROM finance.receipts WHERE payment_id=(SELECT id FROM t_p_transfer))),
+  'F: a verified transfer produces a receipt');
 
 SELECT * FROM finish();
 ROLLBACK;
+

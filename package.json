@@ -27,7 +27,8 @@
     "bootstrap:first-admin": "pnpm --filter=@innovasci/scripts-bootstrap-first-admin start",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
-    "check:format": "prettier --check \"**/*.{ts,tsx,json,md}\""
+    "check:format": "prettier --check \"**/*.{ts,tsx,json,md}\"",
+    "check:finance": "node scripts/check-finance.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
