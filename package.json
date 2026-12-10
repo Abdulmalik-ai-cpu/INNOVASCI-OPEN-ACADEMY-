@@ -32,7 +32,9 @@
     "check:finance-concurrency": "node scripts/check-finance-concurrency.mjs",
     "check:notices": "node scripts/check-notices.mjs",
     "check:app-assets": "node scripts/check-app-assets.mjs",
-    "check:vercel-routes": "node scripts/check-vercel-routes.mjs"
+    "check:vercel-routes": "node scripts/check-vercel-routes.mjs",
+    "check:public-pages": "node scripts/check-public-pages.mjs",
+    "check:domains": "node scripts/check-domains.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
