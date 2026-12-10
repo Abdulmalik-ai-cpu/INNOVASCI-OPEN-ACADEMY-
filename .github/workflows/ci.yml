@@ -45,6 +45,12 @@ jobs:
       - name: Check Vercel service routes
         run: pnpm check:vercel-routes
 
+      - name: Check public pages
+        run: pnpm check:public-pages
+
+      - name: Check retired custom domain
+        run: pnpm check:domains
+
       - name: Check finance guard
         run: pnpm check:finance
 
