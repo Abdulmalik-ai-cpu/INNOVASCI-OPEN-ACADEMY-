@@ -146,7 +146,7 @@ export function SiteFooter() {
             paddingTop: '2rem',
             borderTop: '1px solid rgba(255,255,255,0.1)',
             textAlign: 'center',
-            color: 'rgba(255,255,255,0.5)',
+            color: 'rgba(255,255,255,0.78)',
             fontSize: '0.875rem',
           }}
         >
@@ -164,7 +164,7 @@ export function ButtonLink({
 }: {
   href: string;
   children: ReactNode;
-  variant?: 'primary' | 'outline' | 'light';
+  variant?: 'primary' | 'outline' | 'outlineLight' | 'light';
 }) {
   const styles: Record<string, CSSProperties> = {
     primary: {
@@ -176,6 +176,11 @@ export function ButtonLink({
       backgroundColor: 'transparent',
       color: 'var(--colour-deep-blue, #035DF7)',
       border: '2px solid var(--colour-deep-blue, #035DF7)',
+    },
+    outlineLight: {
+      backgroundColor: 'transparent',
+      color: '#FFFFFF',
+      border: '2px solid #FFFFFF',
     },
     light: {
       backgroundColor: '#FFFFFF',

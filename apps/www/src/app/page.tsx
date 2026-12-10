@@ -450,7 +450,7 @@ export default function HomePage() {
                 <ButtonLink href="/apply" variant="light">
                   Apply Now
                 </ButtonLink>
-                <ButtonLink href="/programmes" variant="outline">
+                <ButtonLink href="/programmes" variant="outlineLight">
                   View Programmes
                 </ButtonLink>
               </Stack>
