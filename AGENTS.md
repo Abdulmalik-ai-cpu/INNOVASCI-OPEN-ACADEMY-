@@ -49,6 +49,7 @@
 - Notices are data: components, lead times, protected periods, wording, the page map and the poll interval are rows. The public feed is capped, text-only, checksummed and served through `api`; the strip is a labelled non-modal region and never blocks a page.
 - A notice goes through two-person approval, writes `core.audit()` in the same transaction, and queues `service_notice` in `platform.outbox`; it never sends on its own.
 - An app with a `basePath` redirects `/` to that basePath, so standalone deployments do not 404 at the domain root.
+- In the combined Vercel project, every service needs both `/app` and `/app/(.*)` rewrites. The `(.*)` form alone does not match the bare base path, so the app root falls through to `www` and 404s; `scripts/check-vercel-routes.mjs` enforces both.
 - The staff notice desk signs in with Supabase Auth, requires AAL2 and an active staff account, and shows creation only to a System Admin. Approval needs a different person; publishing and every state change are rechecked by the database.
 - A repeat of a failed level pays `finance.repeat.fee_pct` of the level fee; a `provisional_prepay` credit is applied to the repeat invoice.
 - The course build fee is paid once, to the course owner, on the first completed run of a course.

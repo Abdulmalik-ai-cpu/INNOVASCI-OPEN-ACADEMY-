@@ -42,6 +42,9 @@ jobs:
       - name: Check app public assets
         run: pnpm check:app-assets
 
+      - name: Check Vercel service routes
+        run: pnpm check:vercel-routes
+
       - name: Check finance guard
         run: pnpm check:finance
 
@@ -201,13 +204,25 @@ jobs:
             fi
           done
 
+      - name: Install matching ChromeDriver
+        run: |
+          chrome_bin=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)
+          if [ -z "$chrome_bin" ]; then
+            echo "No Chrome or Chromium binary found on the runner"
+            exit 1
+          fi
+          chrome_major=$("$chrome_bin" --version | sed -E 's/.* ([0-9]+)\..*/\1/')
+          npm install -g "chromedriver@${chrome_major}"
+          echo "CHROMEDRIVER_PATH=$(command -v chromedriver)" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v "$chrome_bin")" >> "$GITHUB_ENV"
+
       - name: Run axe accessibility tests
         run: |
-          npx @axe-core/cli http://localhost:3000 --save --exit
-          npx @axe-core/cli http://localhost:3001/apply --save --exit
-          npx @axe-core/cli http://localhost:3002/learn --save --exit
-          npx @axe-core/cli http://localhost:3003/staff --save --exit
-          npx @axe-core/cli http://localhost:3004/verify --save --exit
+          npx @axe-core/cli http://localhost:3000 --save --exit --chromedriver-path "$CHROMEDRIVER_PATH" --chrome-path "$CHROME_PATH"
+          npx @axe-core/cli http://localhost:3001/apply --save --exit --chromedriver-path "$CHROMEDRIVER_PATH" --chrome-path "$CHROME_PATH"
+          npx @axe-core/cli http://localhost:3002/learn --save --exit --chromedriver-path "$CHROMEDRIVER_PATH" --chrome-path "$CHROME_PATH"
+          npx @axe-core/cli http://localhost:3003/staff --save --exit --chromedriver-path "$CHROMEDRIVER_PATH" --chrome-path "$CHROME_PATH"
+          npx @axe-core/cli http://localhost:3004/verify --save --exit --chromedriver-path "$CHROMEDRIVER_PATH" --chrome-path "$CHROME_PATH"
         continue-on-error: false
 
   # Color token validation
